@@ -18,11 +18,16 @@ export class AuthService {
    * @returns {string}
    */
   static generateToken(user) {
+    const userId = user._id ? user._id.toString() : (user.id ? user.id.toString() : null);
+    const userDept = user.department
+      ? (user.department._id ? user.department._id.toString() : user.department.toString())
+      : null;
+
     const payload = {
-      id: user._id.toString(),
+      id: userId,
       email: user.email,
       role: user.role,
-      department: user.department ? user.department.toString() : null,
+      department: userDept,
       name: user.name,
       tokenVersion: user.tokenVersion || 0,
     };
@@ -30,6 +35,16 @@ export class AuthService {
     return jwt.sign(payload, config.jwt.secret, {
       expiresIn: config.jwt.expiresIn,
     });
+  }
+
+  /**
+   * Hashes a plain text password with bcrypt.
+   * @param {string} password
+   * @returns {Promise<string>}
+   */
+  static async hashPassword(password) {
+    const salt = await bcrypt.genSalt(12);
+    return bcrypt.hash(password, salt);
   }
 
   /**

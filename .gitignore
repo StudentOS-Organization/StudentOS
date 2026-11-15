@@ -53,6 +53,10 @@ uploads/documents/*.pdf
 uploads/extracted/*.json
 !uploads/documents/.gitkeep
 !uploads/extracted/.gitkeep
+backend/uploads/documents/*.pdf
+backend/uploads/extracted/*.json
+!backend/uploads/documents/.gitkeep
+!backend/uploads/extracted/.gitkeep
 
 # MongoDB local database files
 backend/data/

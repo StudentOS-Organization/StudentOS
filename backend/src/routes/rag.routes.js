@@ -6,6 +6,7 @@ import {
   handleIndexAllDocuments,
 } from '../controllers/rag.controller.js';
 import { validateRagQuery } from '../middleware/validation.js';
+import { optionalAuth } from '../middleware/auth.js';
 
 const router = Router();
 
@@ -13,7 +14,7 @@ const router = Router();
 router.get('/status', getRagStatus);
 
 // POST /api/rag/query - Executes grounded RAG search and AI generation
-router.post('/query', validateRagQuery, handleRagQuery);
+router.post('/query', optionalAuth, validateRagQuery, handleRagQuery);
 
 // POST /api/rag/index/:documentId - Force index a single document
 router.post('/index/:documentId', handleIndexDocument);
@@ -22,4 +23,5 @@ router.post('/index/:documentId', handleIndexDocument);
 router.post('/index-all', handleIndexAllDocuments);
 
 export default router;
+
 

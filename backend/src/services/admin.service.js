@@ -384,6 +384,7 @@ export class AdminService {
       message: 'Staff account created successfully.',
       staff: {
         id: staff._id,
+        _id: staff._id,
         name: staff.name,
         email: staff.email,
         role: staff.role,

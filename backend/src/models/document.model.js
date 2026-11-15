@@ -73,14 +73,14 @@ const documentSchema = new mongoose.Schema(
     },
     visibility: {
       type: String,
-      enum: ['public', 'students_only', 'staff_only', 'department_only'],
-      default: 'public',
+      enum: ['student', 'staff', 'admin', 'department', 'public'],
+      default: 'student',
       index: true,
     },
     status: {
       type: String,
       enum: ['uploading', 'processing', 'ready', 'failed'],
-      default: 'processing',
+      default: 'ready',
       index: true,
     },
     chunkCount: {
@@ -91,14 +91,43 @@ const documentSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    isDeleted: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
+    deletedAt: {
+      type: Date,
+      default: null,
+    },
+    deletedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+    },
+    tags: [
+      {
+        type: String,
+        trim: true,
+      },
+    ],
+    legacyId: {
+      type: String,
+      default: null,
+      sparse: true,
+      index: true,
+    },
   },
   {
     timestamps: true,
   }
 );
 
-documentSchema.index({ department: 1, visibility: 1, status: 1 });
+// Compound indexes for departmental and access-controlled lookups
+documentSchema.index({ department: 1, visibility: 1, isDeleted: 1 });
+documentSchema.index({ visibility: 1, isDeleted: 1 });
 documentSchema.index({ createdAt: -1 });
 
 export const Document = mongoose.model('Document', documentSchema);
 export default Document;
+
