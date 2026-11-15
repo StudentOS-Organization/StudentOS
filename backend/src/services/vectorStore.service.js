@@ -93,6 +93,8 @@ export class VectorStoreService {
         sourceFilename: cv.sourceFilename || `${cv.documentTitle}.pdf`,
         course: cv.course || 'GEN 100',
         category: cv.category || 'Lecture Notes',
+        departmentId: cv.departmentId || null,
+        visibility: cv.visibility || 'student',
         chunkIndex: cv.chunkIndex,
         text: cv.text,
         charCount: cv.text.length,
@@ -146,6 +148,7 @@ export class VectorStoreService {
     threshold = 0.35,
     filterDocumentId = null,
     filterCourse = null,
+    allowedDocumentIds = null,
   }) {
     this.load();
 
@@ -154,6 +157,15 @@ export class VectorStoreService {
     }
 
     let candidates = this.vectors;
+
+    // Strict Pre-Retrieval Authorization Filter: only search authorized document chunks
+    if (allowedDocumentIds) {
+      const allowedSet =
+        allowedDocumentIds instanceof Set
+          ? allowedDocumentIds
+          : new Set(allowedDocumentIds.map((id) => id.toString()));
+      candidates = candidates.filter((v) => allowedSet.has(v.documentId));
+    }
 
     if (filterDocumentId) {
       candidates = candidates.filter((v) => v.documentId === filterDocumentId);

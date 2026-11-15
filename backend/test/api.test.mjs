@@ -3,7 +3,12 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import app from '../src/app.js';
+import { connectDatabase, disconnectDatabase } from '../src/config/db.js';
+import { bootstrapAdmin, seedDepartments } from '../src/config/bootstrap.js';
+import { AuthService } from '../src/services/auth.service.js';
+import { User } from '../src/models/user.model.js';
 import { VectorStoreService } from '../src/services/vectorStore.service.js';
+import config from '../src/config/env.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -11,8 +16,18 @@ const __dirname = path.dirname(__filename);
 const PORT = 5099; // Isolated test port
 let server;
 let baseUrl;
+let adminToken = '';
 
 async function startServer() {
+  await connectDatabase();
+  await bootstrapAdmin();
+  await seedDepartments();
+
+  const admin = await User.findOne({ role: 'admin' });
+  if (admin) {
+    adminToken = AuthService.generateToken(admin);
+  }
+
   return new Promise((resolve) => {
     server = app.listen(PORT, () => {
       baseUrl = `http://localhost:${PORT}`;
@@ -24,9 +39,12 @@ async function startServer() {
 async function stopServer() {
   return new Promise((resolve) => {
     if (server) {
-      server.close(resolve);
+      server.close(async () => {
+        await disconnectDatabase();
+        resolve();
+      });
     } else {
-      resolve();
+      disconnectDatabase().then(resolve);
     }
   });
 }
@@ -38,6 +56,7 @@ async function request(path, options = {}) {
     headers: {
       'Content-Type': 'application/json',
       Accept: 'application/json',
+      ...(adminToken ? { Authorization: `Bearer ${adminToken}` } : {}),
       ...(options.headers || {}),
     },
   });
@@ -110,6 +129,9 @@ async function runTestSuite() {
 
     const uploadRes = await fetch(`${baseUrl}/api/documents/upload`, {
       method: 'POST',
+      headers: {
+        Authorization: `Bearer ${adminToken}`,
+      },
       body: formData,
     });
     const uploadBody = await uploadRes.json();
@@ -118,11 +140,12 @@ async function runTestSuite() {
     assert(uploadBody.success === true, 'Upload returns success: true');
     assert(uploadBody.document?.title === 'Fall 2026 End-Semester Examination Schedule Notice', 'Title preserved');
     assert(uploadBody.document?.course === 'MUT 2026', 'Course code preserved');
-    assert(uploadBody.document?.ragChunksCount >= 1, `Prepared overlapping RAG chunks: ${uploadBody.document?.ragChunksCount}`);
+    const chunkCount = uploadBody.document?.chunkCount || uploadBody.document?.ragChunksCount;
+    assert(chunkCount >= 1, `Prepared overlapping RAG chunks: ${chunkCount}`);
 
-    const uploadedNoticeId = uploadBody.document?.id;
+    const uploadedNoticeId = (uploadBody.document?._id || uploadBody.document?.id)?.toString();
     console.log(`    [Uploaded Document ID]: ${uploadedNoticeId}`);
-    console.log(`    [Chunks Created]: ${uploadBody.document?.ragChunksCount}`);
+    console.log(`    [Chunks Created]: ${chunkCount}`);
 
     // 4. Verify Chunks in Persistent Vector Storage
     console.log('\n[Test Group 4] Persistent Vector Store Verification');
