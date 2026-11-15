@@ -19,6 +19,7 @@ export class AdminService {
     page = 1,
     limit = 20,
     search = '',
+    academicBranch = '',
     departmentId = '',
     isApproved,
     isEmailVerified,
@@ -35,8 +36,17 @@ export class AdminService {
       query.$or = [
         { name: regex },
         { email: regex },
+        { academicBranch: regex },
+        { 'studentProfile.academicBranch': regex },
         { 'studentProfile.rollNumber': regex },
         { 'studentProfile.prn': regex },
+      ];
+    }
+
+    if (academicBranch && academicBranch.trim()) {
+      query.$or = [
+        { academicBranch: new RegExp(academicBranch.trim(), 'i') },
+        { 'studentProfile.academicBranch': new RegExp(academicBranch.trim(), 'i') },
       ];
     }
 

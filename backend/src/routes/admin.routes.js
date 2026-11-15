@@ -11,7 +11,9 @@ router.use(verifyToken, requireRole('admin'));
 router.get('/students', AdminController.listStudents);
 router.get('/students/:id', AdminController.getStudent);
 router.post('/students/:id/approve', AdminController.approveStudent);
+router.patch('/students/:id/approve', AdminController.approveStudent);
 router.post('/students/:id/reject', AdminController.rejectStudent);
+router.patch('/students/:id/reject', AdminController.rejectStudent);
 router.patch('/students/:id/status', AdminController.updateStudentStatus);
 
 // Staff management

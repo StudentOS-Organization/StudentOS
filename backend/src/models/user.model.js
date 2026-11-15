@@ -34,28 +34,41 @@ const userSchema = new mongoose.Schema(
       default: null,
       index: true,
     },
+    academicBranch: {
+      type: String,
+      trim: true,
+      default: null,
+      index: true,
+    },
     studentProfile: {
+      academicBranch: {
+        type: String,
+        trim: true,
+        default: null,
+      },
       prn: {
         type: String,
         trim: true,
         uppercase: true,
         sparse: true,
         index: true,
+        default: null,
       },
       rollNumber: {
         type: String,
         trim: true,
         uppercase: true,
-        sparse: true,
+        default: '',
       },
       academicYear: {
         type: String,
         enum: ['1st Year', '2nd Year', '3rd Year', '4th Year', 'Alumni', 'N/A'],
-        default: 'N/A',
+        default: '1st Year',
       },
       division: {
         type: String,
         trim: true,
+        uppercase: true,
         default: '',
       },
     },
@@ -118,11 +131,44 @@ const userSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
+    toJSON: { virtuals: true },
+    toObject: { virtuals: true },
   }
 );
 
 userSchema.index({ role: 1, isApproved: 1, isEmailVerified: 1 });
 userSchema.index({ department: 1, role: 1 });
+userSchema.index({ academicBranch: 1, role: 1 });
+
+/**
+ * Virtual: fullName alias for name
+ */
+userSchema.virtual('fullName')
+  .get(function () {
+    return this.name;
+  })
+  .set(function (val) {
+    this.name = val;
+  });
+
+/**
+ * Virtual: emailVerified alias for isEmailVerified
+ */
+userSchema.virtual('emailVerified')
+  .get(function () {
+    return this.isEmailVerified;
+  })
+  .set(function (val) {
+    this.isEmailVerified = val;
+  });
+
+/**
+ * Virtual: approvalStatus alias
+ */
+userSchema.virtual('approvalStatus').get(function () {
+  if (this.accountStatus === 'rejected') return 'rejected';
+  return this.isApproved ? 'approved' : 'pending';
+});
 
 /**
  * Compares candidate plain text password with stored bcrypt hash.

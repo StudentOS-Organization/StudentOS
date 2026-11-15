@@ -99,8 +99,10 @@ export function StudentProfileView() {
         </div>
 
         <div className="p-3 bg-slate-50 border border-slate-100 rounded-xl space-y-1">
-          <span className="text-[10px] uppercase font-semibold text-slate-400 block">Academic Department</span>
-          <span className="font-semibold text-slate-800">{profile?.department?.name || 'General Engineering'}</span>
+          <span className="text-[10px] uppercase font-semibold text-slate-400 block">Academic Branch</span>
+          <span className="font-semibold text-slate-800">
+            {profile?.academicBranch || profile?.studentProfile?.academicBranch || profile?.department?.name || 'General Engineering'}
+          </span>
         </div>
 
         <div className="p-3 bg-slate-50 border border-slate-100 rounded-xl space-y-1">

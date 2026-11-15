@@ -20,6 +20,7 @@ router.post('/reset-password', AuthController.resetPassword);
 // Authentication & directory routes
 router.post('/login', AuthController.login);
 router.get('/departments', AuthController.getPublicDepartments);
+router.get('/academic-branches', AuthController.getAcademicBranches);
 
 // Protected routes
 router.post('/logout', optionalAuth, AuthController.logout);

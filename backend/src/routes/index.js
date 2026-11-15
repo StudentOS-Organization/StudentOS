@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { AuthController } from '../controllers/auth.controller.js';
 import healthRoutes from './health.routes.js';
 import chatRoutes from './chat.routes.js';
 import documentRoutes from './document.routes.js';
@@ -13,6 +14,7 @@ import studentRoutes from './student.routes.js';
 const apiRouter = Router();
 
 apiRouter.use('/health', healthRoutes);
+apiRouter.get('/academic-branches', AuthController.getAcademicBranches);
 apiRouter.use('/auth', authRoutes);
 apiRouter.use('/admin', adminRoutes);
 apiRouter.use('/departments', departmentRoutes);

@@ -5,6 +5,8 @@ import { Department } from '../models/department.model.js';
 import { AuditService } from '../services/audit.service.js';
 import { logger } from '../utils/logger.js';
 
+import { migrateStudentAcademicBranches } from '../migrations/migrateStudentAcademicBranches.js';
+
 export const INITIAL_DEPARTMENTS = [
   {
     name: 'Scholarship',
@@ -117,6 +119,7 @@ export async function bootstrapAdmin() {
 export async function runBootstrap() {
   await seedDepartments();
   await bootstrapAdmin();
+  await migrateStudentAcademicBranches();
 }
 
 export default { seedDepartments, bootstrapAdmin, runBootstrap };

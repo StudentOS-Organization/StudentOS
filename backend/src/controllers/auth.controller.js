@@ -1,6 +1,7 @@
 import { AuthService } from '../services/auth.service.js';
 import { Department } from '../models/department.model.js';
 import { AuditService } from '../services/audit.service.js';
+import { getAcademicBranchList } from '../config/academicBranches.js';
 
 export class AuthController {
   /**
@@ -261,6 +262,24 @@ export class AuthController {
         count: departments.length,
         data: {
           departments,
+        },
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+  /**
+   * Public list of configurable academic branches for Student Registration.
+   * GET /api/auth/academic-branches
+   */
+  static async getAcademicBranches(req, res, next) {
+    try {
+      const branches = getAcademicBranchList();
+      return res.status(200).json({
+        success: true,
+        count: branches.length,
+        data: {
+          branches,
         },
       });
     } catch (error) {

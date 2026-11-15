@@ -8,29 +8,39 @@ const API_BASE_URL =
   (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_API_URL) ||
   'http://localhost:5000/api';
 
+import { DEFAULT_ACADEMIC_BRANCHES } from '../config/academicBranches.js';
+
+let inMemoryToken = null;
+
 /**
- * Returns stored authentication token from localStorage.
+ * Returns stored authentication token from localStorage or in-memory fallback.
  */
 export function getStoredToken() {
-  try {
-    return localStorage.getItem('studentos_token') || null;
-  } catch (e) {
-    return null;
+  if (typeof localStorage !== 'undefined') {
+    try {
+      return localStorage.getItem('studentos_token') || inMemoryToken;
+    } catch (e) {
+      return inMemoryToken;
+    }
   }
+  return inMemoryToken;
 }
 
 /**
- * Persists authentication token in localStorage.
+ * Persists authentication token in localStorage and in-memory.
  */
 export function setStoredToken(token) {
-  try {
-    if (token) {
-      localStorage.setItem('studentos_token', token);
-    } else {
-      localStorage.removeItem('studentos_token');
+  inMemoryToken = token || null;
+  if (typeof localStorage !== 'undefined') {
+    try {
+      if (token) {
+        localStorage.setItem('studentos_token', token);
+      } else {
+        localStorage.removeItem('studentos_token');
+      }
+    } catch (e) {
+      console.warn('Could not write token to localStorage:', e);
     }
-  } catch (e) {
-    console.warn('Could not write token to localStorage:', e);
   }
 }
 
@@ -104,6 +114,15 @@ export async function loginUser(email, password) {
     setStoredToken(result.data.token);
   }
   return result;
+}
+
+export async function fetchAcademicBranches() {
+  try {
+    const data = await request('/academic-branches');
+    return data?.data?.branches || data?.branches || DEFAULT_ACADEMIC_BRANCHES;
+  } catch (e) {
+    return DEFAULT_ACADEMIC_BRANCHES;
+  }
 }
 
 export async function registerStudent(studentData) {

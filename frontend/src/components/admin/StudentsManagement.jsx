@@ -192,7 +192,7 @@ export function StudentsManagement({ initialApprovalFilter = '' }) {
               <tr>
                 <th className="py-3 px-4">Student</th>
                 <th className="py-3 px-3">PRN / Batch</th>
-                <th className="py-3 px-3">Department</th>
+                <th className="py-3 px-3">Academic Branch</th>
                 <th className="py-3 px-3">Email Verified</th>
                 <th className="py-3 px-3">Approval</th>
                 <th className="py-3 px-3">Account Status</th>
@@ -224,7 +224,7 @@ export function StudentsManagement({ initialApprovalFilter = '' }) {
                       <div className="text-[10px] text-slate-400">{student.studentProfile?.academicYear || 'N/A'}</div>
                     </td>
                     <td className="py-3 px-3 font-medium text-slate-700">
-                      {student.department?.name || 'General'}
+                      {student.academicBranch || student.studentProfile?.academicBranch || student.department?.name || 'General'}
                     </td>
                     <td className="py-3 px-3">
                       {student.isEmailVerified ? (
@@ -427,13 +427,21 @@ export function StudentsManagement({ initialApprovalFilter = '' }) {
                 <span className="font-medium text-slate-900">{detailsModal.student.studentProfile?.academicYear || 'N/A'}</span>
               </div>
               <div className="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
-                <span className="text-slate-400 block text-[10px] uppercase font-semibold">Department</span>
-                <span className="font-medium text-slate-900">{detailsModal.student.department?.name || 'General'}</span>
+                <span className="text-slate-400 block text-[10px] uppercase font-semibold">Academic Branch</span>
+                <span className="font-medium text-slate-900">
+                  {detailsModal.student.academicBranch || detailsModal.student.studentProfile?.academicBranch || detailsModal.student.department?.name || 'General'}
+                </span>
               </div>
               <div className="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
-                <span className="text-slate-400 block text-[10px] uppercase font-semibold">Roll Number / Div</span>
+                <span className="text-slate-400 block text-[10px] uppercase font-semibold">Roll Number</span>
                 <span className="font-medium text-slate-900">
-                  {detailsModal.student.studentProfile?.rollNumber || 'N/A'} (Div {detailsModal.student.studentProfile?.division || 'N/A'})
+                  {detailsModal.student.studentProfile?.rollNumber || 'Not Provided'}
+                </span>
+              </div>
+              <div className="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                <span className="text-slate-400 block text-[10px] uppercase font-semibold">Division</span>
+                <span className="font-medium text-slate-900">
+                  {detailsModal.student.studentProfile?.division || 'Not Provided'}
                 </span>
               </div>
               <div className="bg-slate-50 p-2.5 rounded-xl border border-slate-100">

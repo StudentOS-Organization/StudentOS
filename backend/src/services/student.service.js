@@ -36,6 +36,7 @@ export class StudentService {
     const forbiddenFields = [
       'role',
       'prn',
+      'academicBranch',
       'department',
       'isApproved',
       'isEmailVerified',
@@ -110,7 +111,9 @@ export class StudentService {
       student: {
         _id: studentUser._id,
         name: studentUser.name,
+        fullName: studentUser.name,
         email: studentUser.email,
+        academicBranch: studentUser.academicBranch || studentUser.studentProfile?.academicBranch || 'General',
         prn: studentUser.studentProfile?.prn || 'Pending',
         rollNumber: studentUser.studentProfile?.rollNumber || '',
         academicYear: studentUser.studentProfile?.academicYear || 'N/A',

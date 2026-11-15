@@ -70,10 +70,12 @@ async function runPhase7Journey() {
     const studentPassword = 'StudentSecurePassword2026!';
 
     const regRes = await registerStudent({
+      fullName: 'Frontend Test Student',
       name: 'Frontend Test Student',
       email: studentEmail,
       password: studentPassword,
-      departmentId: scholarshipDept._id,
+      confirmPassword: studentPassword,
+      academicBranch: 'Computer Science and Engineering',
       rollNumber: 'CS-101',
       academicYear: '2nd Year',
       division: 'A',
@@ -81,9 +83,13 @@ async function runPhase7Journey() {
     });
     assert(regRes.success === true, 'Student registration API succeeds');
 
-    // Resend OTP check
-    const resendRes = await resendOtp(studentEmail, 'email_verification');
-    assert(resendRes.success === true, 'Resend OTP API succeeds with cooldown reset');
+    // Resend OTP cooldown check
+    try {
+      await resendOtp(studentEmail, 'email_verification');
+      assert(false, 'Immediate OTP resend should be blocked by cooldown');
+    } catch (err) {
+      assert(err.status === 429 && err.message.includes('60 seconds'), 'Resend OTP correctly enforces 60-second cooldown protection');
+    }
 
     // 4. Admin Journey: Login as Main Admin
     console.log('\n--- Journey 2: Admin Login & Student Approval ---');
@@ -104,11 +110,14 @@ async function runPhase7Journey() {
     // Reject flow test on dummy account
     const dummyEmail = `dummy.reject.${timestamp}@college.edu`;
     await registerStudent({
+      fullName: 'Reject Candidate',
       name: 'Reject Candidate',
       email: dummyEmail,
       password: studentPassword,
-      departmentId: scholarshipDept._id,
+      confirmPassword: studentPassword,
+      academicBranch: 'Computer Science and Engineering',
       rollNumber: 'CS-999',
+      academicYear: '1st Year',
     });
     const dummyList = await fetchAdminStudents({ search: dummyEmail });
     const dummyStudent = dummyList.data.students[0];
@@ -152,9 +161,9 @@ async function runPhase7Journey() {
       location: 'Block C, Room 301',
     });
     assert(newDeptRes.success === true, 'Admin dynamically creates department in MongoDB');
-    const createdDept = newDeptRes.data;
+    const createdDept = newDeptRes.data?.department || newDeptRes.data;
 
-    const toggleRes = await toggleDepartmentStatus(createdDept._id, false);
+    const toggleRes = await toggleDepartmentStatus(createdDept._id || createdDept.id, false);
     assert(toggleRes.success === true, 'Admin safely toggles department status without deleting records');
 
     // Audit Logs check
@@ -169,7 +178,11 @@ async function runPhase7Journey() {
 
     const staffProfile = await fetchStaffProfile();
     assert(staffProfile.data.profile.role === 'staff', 'Staff profile retrieved');
-    assert(staffProfile.data.profile.department._id === scholarshipDept._id, 'Staff department strictly matches Scholarship');
+    assert(
+      String(staffProfile.data.profile.department?._id || staffProfile.data.profile.department?.id) ===
+        String(scholarshipDept._id || scholarshipDept.id),
+      'Staff department strictly matches Scholarship'
+    );
 
     const staffDept = await fetchStaffDepartment();
     assert(staffDept.data.department.code === scholarshipDept.code, 'Staff department details match');

@@ -82,7 +82,14 @@ export class AdminController {
   static async listStaff(req, res, next) {
     try {
       const result = await AdminService.listStaff(req.query);
-      return res.status(200).json({ success: true, data: result });
+      return res.status(200).json({
+        success: true,
+        data: {
+          staff: result.staffList,
+          staffList: result.staffList,
+          pagination: result.pagination,
+        },
+      });
     } catch (err) {
       next(err);
     }

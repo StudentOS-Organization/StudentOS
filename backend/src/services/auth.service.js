@@ -6,6 +6,11 @@ import { Department } from '../models/department.model.js';
 import { Otp } from '../models/otp.model.js';
 import { OtpService } from './otp.service.js';
 import { AuditService } from './audit.service.js';
+import {
+  isValidAcademicBranch,
+  getCanonicalAcademicBranch,
+  getAcademicBranchList,
+} from '../config/academicBranches.js';
 import { ApiError } from '../utils/apiError.js';
 import { logger } from '../utils/logger.js';
 
@@ -82,11 +87,14 @@ export class AuthService {
    *
    * @param {{
    *   name: string,
+   *   fullName?: string,
+   *   name?: string,
    *   email: string,
    *   password: string,
-   *   departmentId: string,
-   *   rollNumber: string,
+   *   confirmPassword?: string,
+   *   academicBranch: string,
    *   academicYear?: string,
+   *   rollNumber?: string,
    *   division?: string,
    *   prn?: string,
    *   ipAddress?: string,
@@ -95,47 +103,82 @@ export class AuthService {
    */
   static async registerStudent(payload) {
     const {
+      fullName,
       name,
       email,
       password,
-      departmentId,
-      rollNumber,
+      confirmPassword,
+      academicBranch,
       academicYear = '1st Year',
+      rollNumber = '',
       division = '',
       prn = '',
       ipAddress = '',
       userAgent = '',
     } = payload;
 
-    // Strict input validation
-    if (!name || !name.trim()) {
-      throw ApiError.badRequest('Full name is required.');
+    // 1. Full name validation (Required)
+    const studentName = (fullName || name || '').trim();
+    if (!studentName || studentName.length < 2) {
+      throw ApiError.badRequest('Full name is required (minimum 2 characters).');
     }
+
+    // 2. Email validation (Required)
     if (!email || !email.trim()) {
-      throw ApiError.badRequest('Email address is required.');
+      throw ApiError.badRequest('College email address is required.');
     }
     const cleanEmail = email.trim().toLowerCase();
-    const emailRegex = /^\S+@\S+\.\S+$/;
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(cleanEmail)) {
       throw ApiError.badRequest('A valid email address is required.');
     }
-    if (!password || password.length < 8) {
+
+    // 3. Password validation (Required, min 8 chars, strength check)
+    if (!password || typeof password !== 'string' || password.length < 8) {
       throw ApiError.badRequest('Password must be at least 8 characters long.');
     }
-    if (!departmentId) {
-      throw ApiError.badRequest('Department selection is required for student registration.');
-    }
-    if (!rollNumber || !rollNumber.trim()) {
-      throw ApiError.badRequest('Roll number is required.');
-    }
-
-    // Verify department exists and is active
-    const department = await Department.findOne({ _id: departmentId, isActive: true });
-    if (!department) {
-      throw ApiError.badRequest('Selected department does not exist or is inactive.');
+    const hasLetter = /[a-zA-Z]/.test(password);
+    const hasNumberOrSpecial = /[0-9!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(password);
+    if (!hasLetter || !hasNumberOrSpecial) {
+      throw ApiError.badRequest(
+        'Password must contain at least one letter and at least one number or special character.'
+      );
     }
 
-    // Check for duplicate email
+    // 4. Confirm Password validation
+    if (confirmPassword !== undefined && confirmPassword !== password) {
+      throw ApiError.badRequest('Password and Confirm Password do not match.');
+    }
+
+    // 5. Academic Branch validation (Required, must be one of configured academic branches)
+    if (!academicBranch || typeof academicBranch !== 'string' || !academicBranch.trim()) {
+      throw ApiError.badRequest('Academic Branch is required. Please select your degree program.');
+    }
+    if (!isValidAcademicBranch(academicBranch.trim())) {
+      throw ApiError.badRequest(
+        'Invalid Academic Branch selected. Please select a valid college academic program.'
+      );
+    }
+    const canonicalBranch = getCanonicalAcademicBranch(academicBranch.trim());
+
+    // 6. Academic Year validation (Required)
+    const validYears = ['1st Year', '2nd Year', '3rd Year', '4th Year'];
+    if (!academicYear || !validYears.includes(academicYear)) {
+      throw ApiError.badRequest(
+        'Valid Academic Year is required (1st Year, 2nd Year, 3rd Year, or 4th Year).'
+      );
+    }
+
+    // 7. Optional Fields: PRN, Roll Number, Division (separate independent fields)
+    const cleanPrn = prn && typeof prn === 'string' && prn.trim() ? prn.trim().toUpperCase() : null;
+    const cleanRoll =
+      rollNumber && typeof rollNumber === 'string' && rollNumber.trim()
+        ? rollNumber.trim().toUpperCase()
+        : '';
+    const cleanDiv =
+      division && typeof division === 'string' && division.trim() ? division.trim().toUpperCase() : '';
+
+    // 8. Check for duplicate email address
     const existingEmail = await User.findOne({ email: cleanEmail });
     if (existingEmail) {
       await AuditService.log({
@@ -151,27 +194,31 @@ export class AuthService {
       throw ApiError.conflict('An account with this email address already exists. Please log in or use forgot password.');
     }
 
-    // Hash password with bcrypt
+    // 9. Hash password with bcrypt (salt factor 12)
     const salt = await bcrypt.genSalt(12);
     const passwordHash = await bcrypt.hash(password, salt);
 
-    // Create user in unverified, unapproved, pending state
-    // NEVER trust role or approval status from frontend!
+    // 10. Create Student record in unverified, pending approval state
+    // NEVER trust role, approval status, or department from client!
+    // Students have an academicBranch, NOT an administrative department.
     const newUser = await User.create({
-      name: name.trim(),
+      name: studentName,
       email: cleanEmail,
       passwordHash,
-      role: 'student', // Enforced server-side
-      department: department._id,
+      role: 'student', // Strictly server-enforced
+      department: null, // Administrative departments belong to Staff & Documents
+      academicBranch: canonicalBranch,
       studentProfile: {
-        rollNumber: rollNumber.trim().toUpperCase(),
+        academicBranch: canonicalBranch,
         academicYear,
-        division: division.trim().toUpperCase(),
-        prn: prn ? prn.trim().toUpperCase() : undefined,
+        prn: cleanPrn,
+        rollNumber: cleanRoll,
+        division: cleanDiv,
       },
-      isEmailVerified: false, // Enforced unverified
-      isApproved: false,      // Must be approved by Main Admin
+      isEmailVerified: false, // Enforced unverified until OTP check
+      isApproved: false, // Enforced unapproved until manual admin verification
       accountStatus: 'pending',
+      verificationType: 'none',
       tokenVersion: 0,
     });
 
@@ -183,17 +230,21 @@ export class AuthService {
       category: 'auth',
       status: 'success',
       details: {
-        department: department.name,
-        rollNumber: newUser.studentProfile.rollNumber,
+        academicBranch: canonicalBranch,
         academicYear,
+        rollNumber: cleanRoll || 'Not Provided',
+        division: cleanDiv || 'Not Provided',
+        prn: cleanPrn || 'Not Provided',
       },
       ipAddress,
       userAgent,
     });
 
-    logger.info(`Student registered: "${newUser.email}" (ID: ${newUser._id}, Dept: ${department.name}). Issuing verification OTP...`);
+    logger.info(
+      `Student registered: "${newUser.email}" (ID: ${newUser._id}, Branch: "${canonicalBranch}"). Issuing verification OTP...`
+    );
 
-    // Automatically issue 6-digit OTP for email verification
+    // 11. Automatically issue 6-digit OTP for email verification via Brevo SMTP
     let otpStatus = null;
     try {
       otpStatus = await OtpService.issueOtp({
@@ -213,17 +264,22 @@ export class AuthService {
 
     return {
       id: newUser._id,
+      _id: newUser._id,
       name: newUser.name,
+      fullName: newUser.name,
       email: newUser.email,
       role: newUser.role,
-      department: {
-        id: department._id,
-        name: department.name,
-        code: department.code,
-      },
+      academicBranch: newUser.academicBranch,
+      academicYear: newUser.studentProfile.academicYear,
+      prn: newUser.studentProfile.prn,
+      rollNumber: newUser.studentProfile.rollNumber,
+      division: newUser.studentProfile.division,
       studentProfile: newUser.studentProfile,
+      department: null,
       isEmailVerified: newUser.isEmailVerified,
+      emailVerified: newUser.isEmailVerified,
       isApproved: newUser.isApproved,
+      approvalStatus: newUser.approvalStatus,
       accountStatus: newUser.accountStatus,
       otp: otpStatus,
       createdAt: newUser.createdAt,
@@ -301,13 +357,18 @@ export class AuthService {
       message: 'Email verified successfully! Your account is now pending administrator approval. You will receive an email once approved.',
       user: {
         id: user._id,
+        _id: user._id,
         name: user.name,
+        fullName: user.name,
         email: user.email,
         role: user.role,
+        academicBranch: user.academicBranch,
         department: user.department,
         studentProfile: user.studentProfile,
         isEmailVerified: user.isEmailVerified,
+        emailVerified: user.isEmailVerified,
         isApproved: user.isApproved,
+        approvalStatus: user.approvalStatus,
         accountStatus: user.accountStatus,
       },
     };
@@ -698,14 +759,19 @@ export class AuthService {
       token,
       user: {
         id: user._id,
+        _id: user._id,
         name: user.name,
+        fullName: user.name,
         email: user.email,
         role: user.role,
+        academicBranch: user.academicBranch,
         department: user.department,
         studentProfile: user.studentProfile,
         staffProfile: user.staffProfile,
         isEmailVerified: user.isEmailVerified,
+        emailVerified: user.isEmailVerified,
         isApproved: user.isApproved,
+        approvalStatus: user.approvalStatus,
         accountStatus: user.accountStatus,
         lastLoginAt: user.lastLoginAt,
       },
@@ -735,14 +801,19 @@ export class AuthService {
 
     return {
       id: user._id,
+      _id: user._id,
       name: user.name,
+      fullName: user.name,
       email: user.email,
       role: user.role,
+      academicBranch: user.academicBranch,
       department: user.department,
       studentProfile: user.studentProfile,
       staffProfile: user.staffProfile,
       isEmailVerified: user.isEmailVerified,
+      emailVerified: user.isEmailVerified,
       isApproved: user.isApproved,
+      approvalStatus: user.approvalStatus,
       accountStatus: user.accountStatus,
       createdAt: user.createdAt,
       lastLoginAt: user.lastLoginAt,
