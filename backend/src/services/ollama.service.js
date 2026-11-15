@@ -62,7 +62,7 @@ export class OllamaService {
       stream: false,
       options: {
         temperature: options.temperature ?? 0.2,
-        num_predict: options.num_predict ?? 1024,
+        num_predict: options.num_predict ?? 2048,
         ...(options.top_p ? { top_p: options.top_p } : {}),
       },
     };
