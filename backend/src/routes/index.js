@@ -3,13 +3,18 @@ import healthRoutes from './health.routes.js';
 import chatRoutes from './chat.routes.js';
 import documentRoutes from './document.routes.js';
 import ragRoutes from './rag.routes.js';
+import emailRoutes from './email.routes.js';
+import authRoutes from './auth.routes.js';
 
 const apiRouter = Router();
 
 apiRouter.use('/health', healthRoutes);
+apiRouter.use('/auth', authRoutes);
 apiRouter.use('/chat', chatRoutes);
 apiRouter.use('/documents', documentRoutes);
 apiRouter.use('/rag', ragRoutes);
+apiRouter.use('/email', emailRoutes);
+apiRouter.use('/dev/email', emailRoutes);
 
 export default apiRouter;
 

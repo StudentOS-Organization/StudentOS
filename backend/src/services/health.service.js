@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import config from '../config/env.js';
 import { OllamaService } from './ollama.service.js';
 import { EmbeddingService } from './embedding.service.js';
@@ -5,13 +6,14 @@ import { VectorStoreService } from './vectorStore.service.js';
 
 export class HealthService {
   /**
-   * Generates health status diagnostic metrics including Ollama and RAG status.
+   * Generates health status diagnostic metrics including Ollama, MongoDB, and RAG status.
    */
   static async getHealthStatus() {
     const memory = process.memoryUsage();
     const ollamaStatus = await OllamaService.checkConnection();
     const embedStatus = await EmbeddingService.checkEmbeddingModel();
     const vectorStats = VectorStoreService.getStats();
+    const dbConnected = mongoose.connection.readyState === 1;
 
     return {
       status: 'ok',
@@ -20,6 +22,13 @@ export class HealthService {
       uptimeSeconds: Math.floor(process.uptime()),
       environment: config.nodeEnv,
       version: '1.0.0',
+      database: {
+        connected: dbConnected,
+        state: ['disconnected', 'connected', 'connecting', 'disconnecting'][mongoose.connection.readyState] || 'unknown',
+        host: dbConnected ? mongoose.connection.host : null,
+        port: dbConnected ? mongoose.connection.port : null,
+        name: dbConnected ? mongoose.connection.name : null,
+      },
       ai: {
         provider: 'ollama',
         baseUrl: config.ollamaBaseUrl,

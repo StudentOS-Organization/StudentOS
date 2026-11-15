@@ -11,7 +11,10 @@
     "frontend:dev": "npm --prefix frontend run dev",
     "frontend:build": "npm --prefix frontend run build",
     "frontend:preview": "npm --prefix frontend run preview",
-    "frontend:test": "npm --prefix frontend test"
+    "frontend:test": "npm --prefix frontend test",
+    "test:email": "node backend/scripts/test-email.js"
+  },
+  "dependencies": {
+    "nodemailer": "^10.5.0"
   }
 }
-
