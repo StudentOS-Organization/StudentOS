@@ -53,7 +53,7 @@ async function runTests() {
   await startTestServer();
 
   let scholarshipDept;
-  let testStudentEmail = `test.student.${Date.now()}@college.edu`;
+  let testStudentEmail = `test.student.${Date.now()}@gmail.com`;
   let testStudentPassword = 'SecurePassword2026!';
   let adminToken = '';
   let studentId = '';
@@ -88,7 +88,7 @@ async function runTests() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name: 'Jane Doe',
-          email: 'jane@college.edu',
+          email: 'jane@gmail.com',
           password: 'short',
           departmentId: scholarshipDept._id,
           rollNumber: 'SCH-01',
@@ -104,7 +104,7 @@ async function runTests() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name: 'Jane Doe',
-          email: 'jane@college.edu',
+          email: 'jane@gmail.com',
           password: 'SecurePassword123!',
           confirmPassword: 'SecurePassword123!',
           academicBranch: 'Invalid Branch NonExistent',
@@ -209,7 +209,7 @@ async function runTests() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          email: 'nonexistent.user@college.edu',
+          email: 'nonexistent.user@gmail.com',
           password: 'SomePassword123!',
         }),
       });

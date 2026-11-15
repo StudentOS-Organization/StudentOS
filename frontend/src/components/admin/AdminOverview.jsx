@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   Users,
   UserCheck,
@@ -9,8 +9,23 @@ import {
   Clock,
   ArrowRight,
   TrendingUp,
+  Check,
+  X,
+  Mail,
+  GraduationCap,
+  Calendar,
+  RotateCw,
 } from 'lucide-react';
-import { fetchAdminStudents, fetchAdminStaff, fetchDepartments, fetchAuditLogs } from '../../services/api.js';
+import { Button } from '../ui/Button.jsx';
+import {
+  fetchAdminStudents,
+  fetchPendingStudents,
+  fetchAdminStaff,
+  fetchDepartments,
+  fetchAuditLogs,
+  approveStudent,
+  rejectStudent,
+} from '../../services/api.js';
 
 export function AdminOverview({ onNavigateTab }) {
   const [stats, setStats] = useState({
@@ -19,44 +34,91 @@ export function AdminOverview({ onNavigateTab }) {
     totalStaff: 0,
     activeDepartments: 0,
   });
+  const [pendingStudents, setPendingStudents] = useState([]);
   const [recentLogs, setRecentLogs] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [actionLoading, setActionLoading] = useState(false);
+  const [rejectModal, setRejectModal] = useState({ open: false, student: null, reason: '' });
+  const [feedback, setFeedback] = useState({ message: '', isError: false });
+
+  const loadData = useCallback(async () => {
+    try {
+      const [studentsRes, staffRes, deptsRes, logsRes, pendingRes] = await Promise.allSettled([
+        fetchAdminStudents({ limit: 1 }),
+        fetchAdminStaff(),
+        fetchDepartments(),
+        fetchAuditLogs({ limit: 6 }),
+        fetchPendingStudents({ limit: 6 }),
+      ]);
+
+      const pendingList = pendingRes.status === 'fulfilled' ? pendingRes.value?.data?.students || [] : [];
+      const pendingTotal = pendingRes.status === 'fulfilled' ? pendingRes.value?.data?.pagination?.total || pendingList.length : 0;
+
+      setStats({
+        totalStudents: studentsRes.status === 'fulfilled' ? studentsRes.value?.data?.pagination?.total || 0 : 0,
+        pendingApprovals: pendingTotal,
+        totalStaff: staffRes.status === 'fulfilled' ? staffRes.value?.data?.staff?.length || 0 : 0,
+        activeDepartments: deptsRes.status === 'fulfilled' ? deptsRes.value?.data?.departments?.length || 0 : 0,
+      });
+
+      setPendingStudents(pendingList);
+
+      if (logsRes.status === 'fulfilled') {
+        setRecentLogs(logsRes.value?.data?.logs || []);
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    let isMounted = true;
-    async function loadData() {
-      try {
-        const [studentsRes, staffRes, deptsRes, logsRes] = await Promise.allSettled([
-          fetchAdminStudents({ limit: 1 }),
-          fetchAdminStaff(),
-          fetchDepartments(),
-          fetchAuditLogs({ limit: 6 }),
-        ]);
+    loadData();
+  }, [loadData]);
 
-        if (isMounted) {
-          const pendingRes = await fetchAdminStudents({ approvalStatus: 'pending', limit: 1 }).catch(() => ({}));
-
-          setStats({
-            totalStudents: studentsRes.status === 'fulfilled' ? studentsRes.value?.data?.pagination?.total || 0 : 0,
-            pendingApprovals: pendingRes?.data?.pagination?.total || 0,
-            totalStaff: staffRes.status === 'fulfilled' ? staffRes.value?.data?.staff?.length || 0 : 0,
-            activeDepartments: deptsRes.status === 'fulfilled' ? deptsRes.value?.data?.departments?.length || 0 : 0,
-          });
-
-          if (logsRes.status === 'fulfilled') {
-            setRecentLogs(logsRes.value?.data?.logs || []);
-          }
-        }
-      } finally {
-        if (isMounted) setLoading(false);
-      }
+  const handleApprove = async (student) => {
+    if (!student.isEmailVerified) {
+      alert('Cannot approve a student whose email address is unverified.');
+      return;
     }
 
-    loadData();
-    return () => {
-      isMounted = false;
-    };
-  }, []);
+    setActionLoading(true);
+    setFeedback({ message: '', isError: false });
+    try {
+      await approveStudent(student._id);
+      setFeedback({
+        message: `Student "${student.name}" (${student.email}) approved successfully.`,
+        isError: false,
+      });
+      loadData();
+    } catch (err) {
+      setFeedback({ message: err.message || 'Approval failed.', isError: true });
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handleConfirmReject = async () => {
+    if (!rejectModal.student || !rejectModal.reason.trim()) {
+      alert('Please provide a reason for rejection.');
+      return;
+    }
+
+    setActionLoading(true);
+    setFeedback({ message: '', isError: false });
+    try {
+      await rejectStudent(rejectModal.student._id, rejectModal.reason.trim());
+      setFeedback({
+        message: `Student "${rejectModal.student.name}" registration was rejected.`,
+        isError: false,
+      });
+      setRejectModal({ open: false, student: null, reason: '' });
+      loadData();
+    } catch (err) {
+      setFeedback({ message: err.message || 'Rejection failed.', isError: true });
+    } finally {
+      setActionLoading(false);
+    }
+  };
 
   const statCards = [
     {
@@ -64,7 +126,7 @@ export function AdminOverview({ onNavigateTab }) {
       value: stats.pendingApprovals,
       icon: Clock,
       color: 'text-amber-600 bg-amber-50 border-amber-200',
-      action: () => onNavigateTab('students', { approvalStatus: 'pending' }),
+      action: () => onNavigateTab('pending'),
       highlight: stats.pendingApprovals > 0,
     },
     {
@@ -121,30 +183,171 @@ export function AdminOverview({ onNavigateTab }) {
         })}
       </div>
 
-      {/* Pending Approvals Callout */}
-      {stats.pendingApprovals > 0 && (
-        <div className="p-4 rounded-2xl bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-sm">
-              <Clock className="w-5 h-5 animate-pulse" />
-            </div>
-            <div>
-              <h4 className="text-sm font-semibold text-amber-950">
-                {stats.pendingApprovals} student {stats.pendingApprovals === 1 ? 'registration awaits' : 'registrations await'} approval
-              </h4>
-              <p className="text-xs text-amber-800">
-                Email verification confirmed. Review academic credentials to grant access.
-              </p>
-            </div>
+      {/* Feedback banner */}
+      {feedback.message && (
+        <div
+          className={`p-3.5 rounded-xl border text-xs flex items-center justify-between ${
+            feedback.isError ? 'bg-rose-50 border-rose-200 text-rose-700' : 'bg-emerald-50 border-emerald-200 text-emerald-800'
+          }`}
+        >
+          <div className="flex items-center gap-2">
+            {feedback.isError ? <AlertCircle className="w-4 h-4 shrink-0" /> : <Check className="w-4 h-4 shrink-0" />}
+            <span>{feedback.message}</span>
           </div>
           <button
-            onClick={() => onNavigateTab('students', { approvalStatus: 'pending' })}
-            className="px-4 py-2 text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white rounded-xl shadow-xs transition-colors cursor-pointer shrink-0"
+            onClick={() => setFeedback({ message: '', isError: false })}
+            className="cursor-pointer font-bold ml-2 text-slate-400 hover:text-slate-600"
           >
-            Review Queue
+            ×
           </button>
         </div>
       )}
+
+      {/* Pending Student Registrations Section (Requirement 2 & 4 & 5) */}
+      <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div className="flex items-center gap-2.5">
+            <div className="p-2 rounded-xl bg-amber-50 text-amber-600 border border-amber-200">
+              <Clock className="w-4 h-4" />
+            </div>
+            <div>
+              <h3 className="text-sm font-bold text-slate-900">Student Approvals / Pending Registrations</h3>
+              <p className="text-[11px] text-slate-500">
+                Verified Gmail student accounts awaiting administrative clearance.
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={loadData}
+              disabled={loading || actionLoading}
+              className="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-500 cursor-pointer disabled:opacity-50"
+              title="Refresh approvals"
+            >
+              <RotateCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+            </button>
+            <button
+              onClick={() => onNavigateTab('pending')}
+              className="text-xs font-semibold text-indigo-600 hover:underline cursor-pointer inline-flex items-center gap-1"
+            >
+              View Full Queue ({stats.pendingApprovals}) <ArrowRight className="w-3 h-3" />
+            </button>
+          </div>
+        </div>
+
+        {loading ? (
+          <div className="py-8 text-center text-xs text-slate-400">Loading pending students...</div>
+        ) : pendingStudents.length === 0 ? (
+          <div className="py-8 text-center text-xs text-slate-400 flex flex-col items-center">
+            <UserCheck className="w-7 h-7 text-emerald-500/70 mb-1" />
+            <span className="font-medium text-slate-600">No pending student registrations.</span>
+            <span className="text-[11px] text-slate-400 mt-0.5">All verified students have been processed.</span>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider border-b border-slate-100 bg-slate-50/50">
+                <tr>
+                  <th className="py-2.5 px-3">Student Name</th>
+                  <th className="py-2.5 px-3">Gmail Address</th>
+                  <th className="py-2.5 px-3">Department / Branch</th>
+                  <th className="py-2.5 px-3">Registration Date</th>
+                  <th className="py-2.5 px-3">Email Status</th>
+                  <th className="py-2.5 px-3 text-right">Approval Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {pendingStudents.map((student) => {
+                  const regDate = student.createdAt
+                    ? new Date(student.createdAt).toLocaleDateString(undefined, {
+                        month: 'short',
+                        day: 'numeric',
+                        year: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })
+                    : 'N/A';
+                  const branch =
+                    student.academicBranch ||
+                    student.studentProfile?.academicBranch ||
+                    student.department?.name ||
+                    'General';
+
+                  return (
+                    <tr key={student._id} className="hover:bg-amber-50/30 transition-colors">
+                      <td className="py-3 px-3">
+                        <div className="font-semibold text-slate-900">{student.name}</div>
+                        <div className="text-[10px] text-slate-400 font-mono">
+                          {student.studentProfile?.prn ? `PRN: ${student.studentProfile.prn}` : 'No PRN'}
+                        </div>
+                      </td>
+
+                      <td className="py-3 px-3">
+                        <div className="flex items-center gap-1 text-slate-700 font-medium">
+                          <Mail className="w-3 h-3 text-slate-400" />
+                          <span>{student.email}</span>
+                        </div>
+                      </td>
+
+                      <td className="py-3 px-3">
+                        <div className="flex items-center gap-1 text-slate-800">
+                          <GraduationCap className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
+                          <span className="font-medium">{branch}</span>
+                        </div>
+                      </td>
+
+                      <td className="py-3 px-3 text-slate-500 text-[11px]">
+                        <div className="flex items-center gap-1">
+                          <Calendar className="w-3 h-3 text-slate-400 shrink-0" />
+                          <span>{regDate}</span>
+                        </div>
+                      </td>
+
+                      <td className="py-3 px-3">
+                        {student.isEmailVerified ? (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                            <Check className="w-3 h-3" /> Verified
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
+                            <Clock className="w-3 h-3" /> Awaiting OTP
+                          </span>
+                        )}
+                      </td>
+
+                      <td className="py-3 px-3 text-right">
+                        <div className="flex items-center justify-end gap-1.5">
+                          <button
+                            onClick={() => handleApprove(student)}
+                            disabled={actionLoading || !student.isEmailVerified}
+                            className="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer disabled:opacity-40 transition-colors inline-flex items-center gap-1 shadow-xs"
+                            title={
+                              student.isEmailVerified
+                                ? 'Approve and activate account'
+                                : 'Cannot approve unverified student'
+                            }
+                          >
+                            <Check className="w-3 h-3" /> Approve
+                          </button>
+
+                          <button
+                            onClick={() => setRejectModal({ open: true, student, reason: '' })}
+                            disabled={actionLoading}
+                            className="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 cursor-pointer disabled:opacity-40 transition-colors inline-flex items-center gap-1"
+                            title="Reject registration"
+                          >
+                            <X className="w-3 h-3" /> Reject
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
 
       {/* Recent Security & Audit Events */}
       <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
@@ -202,6 +405,55 @@ export function AdminOverview({ onNavigateTab }) {
           </div>
         )}
       </div>
+
+      {/* Reject Modal */}
+      {rejectModal.open && (
+        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
+            <div className="flex items-center gap-2.5 text-rose-600">
+              <AlertCircle className="w-5 h-5" />
+              <h3 className="text-base font-semibold text-slate-900">Reject Student Registration</h3>
+            </div>
+            <p className="text-xs text-slate-500">
+              Rejecting application for <strong>{rejectModal.student?.name}</strong> ({rejectModal.student?.email}).
+            </p>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1" htmlFor="overview-rejection-reason">
+                Rejection Reason <span className="text-rose-500">*</span>
+              </label>
+              <textarea
+                id="overview-rejection-reason"
+                required
+                rows={3}
+                placeholder="Specify the reason for rejection..."
+                value={rejectModal.reason}
+                onChange={(e) => setRejectModal((prev) => ({ ...prev, reason: e.target.value }))}
+                className="w-full p-2.5 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-600"
+              />
+            </div>
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setRejectModal({ open: false, student: null, reason: '' })}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                variant="danger"
+                size="sm"
+                loading={actionLoading}
+                disabled={!rejectModal.reason.trim()}
+                onClick={handleConfirmReject}
+              >
+                Confirm Rejection
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

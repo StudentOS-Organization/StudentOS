@@ -104,8 +104,8 @@ async function runPhase6Tests() {
     const adminToken = AuthService.generateToken(adminUser);
 
     // 3. Create Staff A (Scholarship) & Staff B (Sports)
-    const staffEmailA = `staff.scholarship.${timestamp}@college.edu`;
-    const staffEmailB = `staff.sports.${timestamp}@college.edu`;
+    const staffEmailA = `staff.scholarship.${timestamp}@gmail.com`;
+    const staffEmailB = `staff.sports.${timestamp}@gmail.com`;
     const defaultPassword = 'StaffPassword123!';
 
     const staffARes = await AdminService.createStaff({
@@ -135,7 +135,7 @@ async function runPhase6Tests() {
     assert(staffAUser && staffBUser, 'Created Staff A (Scholarship) and Staff B (Sports)');
 
     // 4. Setup Students: Approved, Pending, Suspended, Unverified
-    const approvedStudentEmail = `approved.student.${timestamp}@college.edu`;
+    const approvedStudentEmail = `approved.student.${timestamp}@gmail.com`;
     const approvedStudent = await User.create({
       name: 'Approved Student',
       email: approvedStudentEmail,
@@ -156,7 +156,7 @@ async function runPhase6Tests() {
 
     const pendingStudent = await User.create({
       name: 'Pending Student',
-      email: `pending.student.${timestamp}@college.edu`,
+      email: `pending.student.${timestamp}@gmail.com`,
       passwordHash: await AuthService.hashPassword(defaultPassword),
       role: 'student',
       isEmailVerified: true,
@@ -168,7 +168,7 @@ async function runPhase6Tests() {
 
     const suspendedStudent = await User.create({
       name: 'Suspended Student',
-      email: `suspended.student.${timestamp}@college.edu`,
+      email: `suspended.student.${timestamp}@gmail.com`,
       passwordHash: await AuthService.hashPassword(defaultPassword),
       role: 'student',
       isEmailVerified: true,
@@ -180,7 +180,7 @@ async function runPhase6Tests() {
 
     const unverifiedStudent = await User.create({
       name: 'Unverified Student',
-      email: `unverified.student.${timestamp}@college.edu`,
+      email: `unverified.student.${timestamp}@gmail.com`,
       passwordHash: await AuthService.hashPassword(defaultPassword),
       role: 'student',
       isEmailVerified: false,

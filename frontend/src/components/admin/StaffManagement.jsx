@@ -177,9 +177,8 @@ export function StaffManagement() {
 
       {feedback.message && (
         <div
-          className={`p-3 rounded-xl border text-xs flex items-center justify-between ${
-            feedback.isError ? 'bg-rose-50 border-rose-200 text-rose-700' : 'bg-emerald-50 border-emerald-200 text-emerald-700'
-          }`}
+          className={`p-3 rounded-xl border text-xs flex items-center justify-between ${feedback.isError ? 'bg-rose-50 border-rose-200 text-rose-700' : 'bg-emerald-50 border-emerald-200 text-emerald-700'
+            }`}
         >
           <span>{feedback.message}</span>
           <button onClick={() => setFeedback({ message: '', isError: false })} className="cursor-pointer font-bold ml-2">
@@ -235,11 +234,10 @@ export function StaffManagement() {
                     </td>
                     <td className="py-3 px-3">
                       <span
-                        className={`text-[10px] font-semibold px-2 py-0.5 rounded-full capitalize ${
-                          staff.accountStatus === 'active'
-                            ? 'text-emerald-700 bg-emerald-50'
-                            : 'text-rose-700 bg-rose-50'
-                        }`}
+                        className={`text-[10px] font-semibold px-2 py-0.5 rounded-full capitalize ${staff.accountStatus === 'active'
+                          ? 'text-emerald-700 bg-emerald-50'
+                          : 'text-rose-700 bg-rose-50'
+                          }`}
                       >
                         {staff.accountStatus}
                       </span>
@@ -247,11 +245,10 @@ export function StaffManagement() {
                     <td className="py-3 px-4 text-right">
                       <button
                         onClick={() => handleToggleStatus(staff)}
-                        className={`p-1.5 rounded-lg cursor-pointer transition-colors ${
-                          staff.accountStatus === 'active'
-                            ? 'text-amber-600 hover:bg-amber-50'
-                            : 'text-emerald-600 hover:bg-emerald-50'
-                        }`}
+                        className={`p-1.5 rounded-lg cursor-pointer transition-colors ${staff.accountStatus === 'active'
+                          ? 'text-amber-600 hover:bg-amber-50'
+                          : 'text-emerald-600 hover:bg-emerald-50'
+                          }`}
                         title={staff.accountStatus === 'active' ? 'Suspend Staff' : 'Reactivate Staff'}
                       >
                         <Power className="w-3.5 h-3.5" />
@@ -306,7 +303,7 @@ export function StaffManagement() {
                   id="staff-email"
                   type="email"
                   required
-                  placeholder="staff@college.edu"
+                  placeholder="staff@gmail.com"
                   value={createData.email}
                   onChange={(e) => setCreateData({ ...createData, email: e.target.value })}
                   className="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"

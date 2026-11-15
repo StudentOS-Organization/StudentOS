@@ -35,11 +35,13 @@ export async function verifyToken(req, res, next) {
       throw ApiError.forbidden('Email address has not been verified. Please verify your email.');
     }
 
-    if (!user.isApproved) {
-      throw ApiError.forbidden('Account is awaiting administrative approval.');
+    if (user.role === 'student') {
+      if (!user.isApproved || user.approvalStatus === 'pending' || user.approvalStatus === 'rejected') {
+        throw ApiError.forbidden('Account is awaiting administrative approval.');
+      }
     }
 
-    if (user.accountStatus !== 'active') {
+    if (user.accountStatus !== 'active' && user.accountStatus !== 'approved') {
       throw ApiError.forbidden(`Account is ${user.accountStatus}. Access denied.`);
     }
 

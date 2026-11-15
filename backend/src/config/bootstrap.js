@@ -82,6 +82,12 @@ export async function bootstrapAdmin() {
   const adminExists = await User.findOne({ role: 'admin' });
 
   if (adminExists) {
+    if (adminExists.approvalStatus !== 'approved' || !adminExists.isApproved) {
+      adminExists.approvalStatus = 'approved';
+      adminExists.isApproved = true;
+      adminExists.accountStatus = 'active';
+      await adminExists.save();
+    }
     logger.info(`Main Admin account exists: ${adminExists.email}`);
     return adminExists;
   }
@@ -97,6 +103,7 @@ export async function bootstrapAdmin() {
     department: null,
     isEmailVerified: true,
     isApproved: true,
+    approvalStatus: 'approved',
     accountStatus: 'active',
   });
 
@@ -115,11 +122,38 @@ export async function bootstrapAdmin() {
 }
 
 /**
+ * Backfills approvalStatus for legacy student records.
+ */
+export async function syncStudentApprovalStatuses() {
+  try {
+    await User.updateMany(
+      { role: { $in: ['admin', 'staff'] } },
+      { $set: { approvalStatus: 'approved', isApproved: true } }
+    );
+    await User.updateMany(
+      { role: 'student', isApproved: true, approvalStatus: { $ne: 'approved' } },
+      { $set: { approvalStatus: 'approved' } }
+    );
+    await User.updateMany(
+      { role: 'student', accountStatus: 'rejected', approvalStatus: { $ne: 'rejected' } },
+      { $set: { approvalStatus: 'rejected' } }
+    );
+    await User.updateMany(
+      { role: 'student', isApproved: false, accountStatus: { $ne: 'rejected' }, approvalStatus: { $ne: 'pending' } },
+      { $set: { approvalStatus: 'pending' } }
+    );
+  } catch (err) {
+    logger.warn(`Could not sync student approval statuses: ${err.message}`);
+  }
+}
+
+/**
  * Runs all startup bootstrap tasks.
  */
 export async function runBootstrap() {
   await seedDepartments();
   await bootstrapAdmin();
+  await syncStudentApprovalStatuses();
   await migrateStudentAcademicBranches();
   await syncLegacyDocuments();
 }

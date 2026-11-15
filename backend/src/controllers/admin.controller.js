@@ -2,6 +2,15 @@ import { AdminService } from '../services/admin.service.js';
 
 export class AdminController {
   // --- Students ---
+  static async listPendingStudents(req, res, next) {
+    try {
+      const result = await AdminService.listPendingStudents(req.query);
+      return res.status(200).json({ success: true, data: result });
+    } catch (err) {
+      next(err);
+    }
+  }
+
   static async listStudents(req, res, next) {
     try {
       const result = await AdminService.listStudents(req.query);

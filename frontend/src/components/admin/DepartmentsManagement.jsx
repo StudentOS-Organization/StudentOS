@@ -348,7 +348,7 @@ export function DepartmentsManagement() {
                   <input
                     id="dept-email"
                     type="email"
-                    placeholder="dept@college.edu"
+                    placeholder="department@gmail.com"
                     value={formData.contactEmail}
                     onChange={(e) => setFormData({ ...formData, contactEmail: e.target.value })}
                     className="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"

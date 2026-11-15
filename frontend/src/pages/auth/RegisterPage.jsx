@@ -89,7 +89,7 @@ export function RegisterPage({ onNavigate }) {
       return;
     }
     if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-      setErrorMessage('Please provide a valid college email address.');
+      setErrorMessage('Please provide a valid email address.');
       return;
     }
     if (!cleanBranch) {
@@ -127,6 +127,15 @@ export function RegisterPage({ onNavigate }) {
         rollNumber: formData.rollNumber.trim() || undefined,
         division: formData.division.trim() || undefined,
       });
+
+      // Persist pending email so page reloads or returns don't lose the address
+      if (typeof localStorage !== 'undefined') {
+        try {
+          localStorage.setItem('studentos_pending_email', cleanEmail);
+        } catch (e) {
+          // ignore storage error
+        }
+      }
 
       // Guide student directly to the separate OTP verification page
       onNavigate('verify-email', { email: cleanEmail });
@@ -179,22 +188,22 @@ export function RegisterPage({ onNavigate }) {
           />
         </div>
 
-        {/* 2. College Email Address (Required) */}
+        {/* 2. Email Address (Required) */}
         <div>
           <label className="block text-xs font-semibold text-slate-700 mb-1" htmlFor="reg-email">
-            College Email Address <span className="text-rose-500">*</span>
+            Email Address <span className="text-rose-500">*</span>
           </label>
           <input
             id="reg-email"
             name="email"
             type="email"
             required
-            placeholder="student@college.edu"
+            placeholder="student@gmail.com"
             value={formData.email}
             onChange={handleChange}
             className="w-full px-3.5 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
           />
-          <p className="text-[10px] text-slate-400 mt-1">A six-digit verification OTP will be delivered to this address.</p>
+          <p className="text-[10px] text-slate-400 mt-1">A six-digit verification OTP will be delivered to your Gmail address.</p>
         </div>
 
         {/* 3. Academic Branch & Academic Year (Required) */}

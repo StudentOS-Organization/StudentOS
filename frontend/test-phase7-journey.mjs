@@ -66,7 +66,7 @@ async function runPhase7Journey() {
 
     // 3. User Journey: Student Registration -> OTP -> Pending Approval
     console.log('\n--- Journey 1: Student Registration & Email OTP ---');
-    const studentEmail = `frontend.student.${timestamp}@college.edu`;
+    const studentEmail = `frontend.student.${timestamp}@gmail.com`;
     const studentPassword = 'StudentSecurePassword2026!';
 
     const regRes = await registerStudent({
@@ -108,7 +108,7 @@ async function runPhase7Journey() {
     assert(targetStudent !== undefined, 'Admin locates newly registered student in management queue');
 
     // Reject flow test on dummy account
-    const dummyEmail = `dummy.reject.${timestamp}@college.edu`;
+    const dummyEmail = `dummy.reject.${timestamp}@gmail.com`;
     await registerStudent({
       fullName: 'Reject Candidate',
       name: 'Reject Candidate',
@@ -134,7 +134,7 @@ async function runPhase7Journey() {
 
     // 5. Admin Staff Management
     console.log('\n--- Journey 3: Admin Staff Creation & Management ---');
-    const staffEmail = `frontend.staff.${timestamp}@college.edu`;
+    const staffEmail = `frontend.staff.${timestamp}@gmail.com`;
     const staffPassword = 'StaffPasswordSecure123!';
 
     const staffCreateRes = await createAdminStaff({

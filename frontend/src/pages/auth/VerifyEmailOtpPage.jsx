@@ -5,13 +5,28 @@ import { Button } from '../../components/ui/Button.jsx';
 import { verifyEmailOtp, resendOtp } from '../../services/api.js';
 
 export function VerifyEmailOtpPage({ email: initialEmail = '', onNavigate }) {
-  const [email, setEmail] = useState(initialEmail);
+  const getInitialEmail = () => {
+    if (initialEmail) return initialEmail;
+    try {
+      return localStorage.getItem('studentos_pending_email') || '';
+    } catch (e) {
+      return '';
+    }
+  };
+
+  const [email, setEmail] = useState(getInitialEmail);
   const [otp, setOtp] = useState('');
   const [loading, setLoading] = useState(false);
   const [resending, setResending] = useState(false);
   const [resendCooldown, setResendCooldown] = useState(60);
   const [errorMessage, setErrorMessage] = useState('');
-  const [infoMessage, setInfoMessage] = useState('A 6-digit verification code has been dispatched via Brevo SMTP.');
+  const [infoMessage, setInfoMessage] = useState('A 6-digit verification code has been dispatched via Brevo SMTP to your Gmail.');
+
+  useEffect(() => {
+    if (initialEmail && initialEmail !== email) {
+      setEmail(initialEmail);
+    }
+  }, [initialEmail]);
 
   // Countdown timer for 60-second cooldown
   useEffect(() => {
@@ -102,6 +117,7 @@ export function VerifyEmailOtpPage({ email: initialEmail = '', onNavigate }) {
             id="otp-email"
             type="email"
             required
+            placeholder="name@gmail.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             className="w-full px-3.5 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"

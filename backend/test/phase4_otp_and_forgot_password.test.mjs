@@ -56,7 +56,7 @@ async function runTests() {
   await startTestServer();
 
   let testDept;
-  const testStudentEmail = `phase4.student.${Date.now()}@college.edu`;
+  const testStudentEmail = `phase4.student.${Date.now()}@gmail.com`;
   const initialPassword = 'InitialSecurePass2026!';
   const updatedPassword = 'NewSecretPassword2026!';
   let studentRegistrationOtp = '';
@@ -234,7 +234,7 @@ async function runTests() {
       const res = await fetch(`${baseUrl}/auth/forgot-password`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: 'ghost.user.does.not.exist@college.edu' }),
+        body: JSON.stringify({ email: 'ghost.user.does.not.exist@gmail.com' }),
       });
 
       assert.equal(res.status, 200);

@@ -76,8 +76,8 @@ async function runTests() {
 
   try {
     const timestamp = Date.now();
-    let studentAEmail = `student.full.${timestamp}@college.edu`;
-    let studentBEmail = `student.optional.${timestamp}@college.edu`;
+    let studentAEmail = `student.full.${timestamp}@gmail.com`;
+    let studentBEmail = `student.optional.${timestamp}@gmail.com`;
     const studentPassword = 'SecureStudentPass2026!';
     let studentAOtp = null;
     let studentAId = null;
@@ -146,7 +146,7 @@ async function runTests() {
         method: 'POST',
         body: JSON.stringify({
           fullName: '',
-          email: `invalid.name.${timestamp}@college.edu`,
+          email: `invalid.name.${timestamp}@gmail.com`,
           password: studentPassword,
           academicBranch: 'Mechanical Engineering',
           academicYear: '1st Year',
@@ -176,7 +176,7 @@ async function runTests() {
         method: 'POST',
         body: JSON.stringify({
           fullName: 'Test Student',
-          email: `missing.branch.${timestamp}@college.edu`,
+          email: `missing.branch.${timestamp}@gmail.com`,
           password: studentPassword,
           academicBranch: '',
           academicYear: '1st Year',
@@ -191,7 +191,7 @@ async function runTests() {
         method: 'POST',
         body: JSON.stringify({
           fullName: 'Test Student',
-          email: `short.pwd.${timestamp}@college.edu`,
+          email: `short.pwd.${timestamp}@gmail.com`,
           password: 'short',
           academicBranch: 'Mechanical Engineering',
           academicYear: '1st Year',
@@ -239,7 +239,7 @@ async function runTests() {
         method: 'POST',
         body: JSON.stringify({
           fullName: 'Mismatch User',
-          email: `mismatch.${timestamp}@college.edu`,
+          email: `mismatch.${timestamp}@gmail.com`,
           password: 'SecurePassword123!',
           confirmPassword: 'DifferentPassword456!',
           academicBranch: 'Electrical Engineering',
@@ -256,7 +256,7 @@ async function runTests() {
         method: 'POST',
         body: JSON.stringify({
           fullName: 'Invalid Branch User',
-          email: `invalid.branch.${timestamp}@college.edu`,
+          email: `invalid.branch.${timestamp}@gmail.com`,
           password: studentPassword,
           academicBranch: 'Scholarship', // Administrative department, NOT an academic branch!
           academicYear: '1st Year',
@@ -271,7 +271,7 @@ async function runTests() {
         method: 'POST',
         body: JSON.stringify({
           fullName: 'Data Science Student',
-          email: `ds.student.${timestamp}@college.edu`,
+          email: `ds.student.${timestamp}@gmail.com`,
           password: studentPassword,
           academicBranch: 'CSE_DS', // Recognized code
           academicYear: '3rd Year',
@@ -393,7 +393,7 @@ async function runTests() {
       const scholarshipDept = depts.find((d) => d.code === 'SCHOLARSHIP');
 
       // 2. Admin creates a Staff member assigned to Scholarship administrative department
-      const staffEmail = `staff.scholarship.${timestamp}@college.edu`;
+      const staffEmail = `staff.scholarship.${timestamp}@gmail.com`;
       const staffCreateRes = await request('/admin/staff', {
         method: 'POST',
         headers: { Authorization: `Bearer ${adminToken}` },

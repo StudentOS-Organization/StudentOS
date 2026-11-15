@@ -94,9 +94,15 @@ const userSchema = new mongoose.Schema(
       default: false,
       index: true,
     },
+    approvalStatus: {
+      type: String,
+      enum: ['pending', 'approved', 'rejected'],
+      default: 'pending',
+      index: true,
+    },
     accountStatus: {
       type: String,
-      enum: ['pending', 'active', 'suspended', 'rejected'],
+      enum: ['pending', 'active', 'approved', 'suspended', 'rejected'],
       default: 'pending',
       index: true,
     },
@@ -162,13 +168,8 @@ userSchema.virtual('emailVerified')
     this.isEmailVerified = val;
   });
 
-/**
- * Virtual: approvalStatus alias
- */
-userSchema.virtual('approvalStatus').get(function () {
-  if (this.accountStatus === 'rejected') return 'rejected';
-  return this.isApproved ? 'approved' : 'pending';
-});
+// approvalStatus is stored directly in schema with enum: ['pending', 'approved', 'rejected']
+userSchema.index({ role: 1, approvalStatus: 1 });
 
 /**
  * Compares candidate plain text password with stored bcrypt hash.

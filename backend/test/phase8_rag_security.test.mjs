@@ -117,7 +117,7 @@ async function runPhase8SecurityTests() {
     // Scholarship Staff
     const staffScholarshipUser = await User.create({
       name: `Scholarship Officer ${timestamp}`,
-      email: `scholarship_officer_${timestamp}@college.edu`,
+      email: `scholarship_officer_${timestamp}@gmail.com`,
       passwordHash: await AuthService.hashPassword('StaffPass123!'),
       role: 'staff',
       department: scholarshipDept._id,
@@ -131,7 +131,7 @@ async function runPhase8SecurityTests() {
     // Sports Staff
     const staffSportsUser = await User.create({
       name: `Sports Officer ${timestamp}`,
-      email: `sports_officer_${timestamp}@college.edu`,
+      email: `sports_officer_${timestamp}@gmail.com`,
       passwordHash: await AuthService.hashPassword('StaffPass123!'),
       role: 'staff',
       department: sportsDept._id,
@@ -145,7 +145,7 @@ async function runPhase8SecurityTests() {
     // Approved Student
     const studentUser = await User.create({
       name: `Approved Student ${timestamp}`,
-      email: `approved_student_${timestamp}@college.edu`,
+      email: `approved_student_${timestamp}@gmail.com`,
       passwordHash: await AuthService.hashPassword('StudentPass123!'),
       role: 'student',
       academicBranch: 'Computer Science & Engineering',
@@ -159,7 +159,7 @@ async function runPhase8SecurityTests() {
     // Pending Student
     const pendingStudent = await User.create({
       name: `Pending Student ${timestamp}`,
-      email: `pending_student_${timestamp}@college.edu`,
+      email: `pending_student_${timestamp}@gmail.com`,
       passwordHash: await AuthService.hashPassword('StudentPass123!'),
       role: 'student',
       academicBranch: 'Electrical Engineering',
@@ -172,7 +172,7 @@ async function runPhase8SecurityTests() {
     // Suspended User
     const suspendedStudent = await User.create({
       name: `Suspended Student ${timestamp}`,
-      email: `suspended_student_${timestamp}@college.edu`,
+      email: `suspended_student_${timestamp}@gmail.com`,
       passwordHash: await AuthService.hashPassword('StudentPass123!'),
       role: 'student',
       academicBranch: 'Civil Engineering',

@@ -8,6 +8,7 @@ const router = Router();
 router.use(verifyToken, requireRole('admin'));
 
 // Student management
+router.get('/students/pending', AdminController.listPendingStudents);
 router.get('/students', AdminController.listStudents);
 router.get('/students/:id', AdminController.getStudent);
 router.post('/students/:id/approve', AdminController.approveStudent);

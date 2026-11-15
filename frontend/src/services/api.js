@@ -191,10 +191,20 @@ export async function fetchDepartments() {
 // ADMIN DASHBOARD & MANAGEMENT
 // ==========================================
 
+export async function fetchPendingStudents(params = {}) {
+  const query = new URLSearchParams();
+  if (params.search) query.set('search', params.search);
+  if (params.page) query.set('page', params.page);
+  if (params.limit) query.set('limit', params.limit);
+
+  return request(`/admin/students/pending${query.toString() ? `?${query.toString()}` : ''}`);
+}
+
 export async function fetchAdminStudents(params = {}) {
   const query = new URLSearchParams();
   if (params.search) query.set('search', params.search);
   if (params.approvalStatus) query.set('approvalStatus', params.approvalStatus);
+  if (params.isApproved !== undefined) query.set('isApproved', params.isApproved);
   if (params.accountStatus) query.set('accountStatus', params.accountStatus);
   if (params.page) query.set('page', params.page);
   if (params.limit) query.set('limit', params.limit);

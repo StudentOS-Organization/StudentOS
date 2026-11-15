@@ -22,6 +22,7 @@ export class AdminService {
     academicBranch = '',
     departmentId = '',
     isApproved,
+    approvalStatus,
     isEmailVerified,
     accountStatus,
   }) {
@@ -54,6 +55,35 @@ export class AdminService {
       query.department = departmentId;
     }
 
+    // Support approvalStatus filter ('pending' | 'approved' | 'rejected')
+    if (approvalStatus) {
+      if (approvalStatus === 'pending') {
+        query.$and = query.$and || [];
+        query.$and.push({
+          $or: [
+            { approvalStatus: 'pending' },
+            { isApproved: false, accountStatus: { $nin: ['rejected'] } },
+          ],
+        });
+      } else if (approvalStatus === 'approved') {
+        query.$and = query.$and || [];
+        query.$and.push({
+          $or: [
+            { approvalStatus: 'approved' },
+            { isApproved: true, accountStatus: { $in: ['active', 'approved'] } },
+          ],
+        });
+      } else if (approvalStatus === 'rejected') {
+        query.$and = query.$and || [];
+        query.$and.push({
+          $or: [
+            { approvalStatus: 'rejected' },
+            { accountStatus: 'rejected' },
+          ],
+        });
+      }
+    }
+
     if (isApproved !== undefined && isApproved !== '') {
       query.isApproved = isApproved === 'true' || isApproved === true;
     }
@@ -66,7 +96,7 @@ export class AdminService {
       query.accountStatus = accountStatus;
     }
 
-    const [students, total] = await Promise.all([
+    const [rawStudents, total] = await Promise.all([
       User.find(query)
         .populate('department', 'name code location')
         .populate('approvedBy', 'name email')
@@ -77,6 +107,18 @@ export class AdminService {
       User.countDocuments(query),
     ]);
 
+    // Ensure approvalStatus is explicitly populated on every student object
+    const students = rawStudents.map((s) => ({
+      ...s,
+      approvalStatus:
+        s.approvalStatus ||
+        (s.accountStatus === 'rejected'
+          ? 'rejected'
+          : s.isApproved
+          ? 'approved'
+          : 'pending'),
+    }));
+
     return {
       students,
       pagination: {
@@ -86,6 +128,18 @@ export class AdminService {
         totalPages: Math.ceil(total / limitNum) || 1,
       },
     };
+  }
+
+  /**
+   * Retrieves specifically pending student registrations for the Admin approval queue.
+   */
+  static async listPendingStudents({ page = 1, limit = 20, search = '' } = {}) {
+    return this.listStudents({
+      page,
+      limit,
+      search,
+      approvalStatus: 'pending',
+    });
   }
 
   /**
@@ -128,6 +182,7 @@ export class AdminService {
     }
 
     student.isApproved = true;
+    student.approvalStatus = 'approved';
     student.accountStatus = 'active';
     student.verificationType = 'manual_verified'; // Enforced temporary manual process
     student.approvedBy = adminUser._id;
@@ -195,6 +250,7 @@ export class AdminService {
     const rejectionReason = reason.trim() || 'Registration information could not be verified by administration.';
 
     student.isApproved = false;
+    student.approvalStatus = 'rejected';
     student.accountStatus = 'rejected';
     student.rejectionReason = rejectionReason;
     student.tokenVersion = (student.tokenVersion || 0) + 1; // Terminate active sessions
@@ -345,6 +401,7 @@ export class AdminService {
       },
       isEmailVerified: true,
       isApproved: true,
+      approvalStatus: 'approved',
       accountStatus: 'active',
       approvedBy: adminUser._id,
       approvedAt: new Date(),

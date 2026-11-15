@@ -60,9 +60,9 @@ async function runTests() {
   let placementDept;
   let createdStaffId = '';
   let studentId = '';
-  const studentEmail = `student.p5.${Date.now()}@college.edu`;
+  const studentEmail = `student.p5.${Date.now()}@gmail.com`;
   const studentPass = 'StudentPass2026!';
-  const staffEmail = `staff.p5.${Date.now()}@college.edu`;
+  const staffEmail = `staff.p5.${Date.now()}@gmail.com`;
   const staffPass = 'StaffInitialPass2026!';
 
   try {

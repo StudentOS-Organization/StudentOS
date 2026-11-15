@@ -133,7 +133,7 @@ async function runSecurityAuditSuite() {
       method: 'POST',
       body: {
         fullName: 'Incomplete User',
-        email: `inc_${timestamp}@college.edu`,
+        email: `inc_${timestamp}@gmail.com`,
       },
     });
     recordTest(
@@ -147,7 +147,7 @@ async function runSecurityAuditSuite() {
       method: 'POST',
       body: {
         fullName: 'Password Mismatch',
-        email: `mismatch_${timestamp}@college.edu`,
+        email: `mismatch_${timestamp}@gmail.com`,
         password: 'Password@123',
         confirmPassword: 'Password@999',
         academicBranch: 'Computer Science & Engineering',
@@ -165,7 +165,7 @@ async function runSecurityAuditSuite() {
       method: 'POST',
       body: {
         fullName: 'Admin Branch Attempt',
-        email: `adminbranch_${timestamp}@college.edu`,
+        email: `adminbranch_${timestamp}@gmail.com`,
         password: 'Password@123',
         confirmPassword: 'Password@123',
         academicBranch: 'Scholarship', // Invalid: administrative department
@@ -183,7 +183,7 @@ async function runSecurityAuditSuite() {
       method: 'POST',
       body: {
         fullName: 'Invalid Branch',
-        email: `invbranch_${timestamp}@college.edu`,
+        email: `invbranch_${timestamp}@gmail.com`,
         password: 'Password@123',
         confirmPassword: 'Password@123',
         academicBranch: 'Aerospace Robotics Engineering',
@@ -201,7 +201,7 @@ async function runSecurityAuditSuite() {
       method: 'POST',
       body: {
         fullName: 'Invalid Year',
-        email: `invyear_${timestamp}@college.edu`,
+        email: `invyear_${timestamp}@gmail.com`,
         password: 'Password@123',
         confirmPassword: 'Password@123',
         academicBranch: 'Civil Engineering',
@@ -215,7 +215,7 @@ async function runSecurityAuditSuite() {
     );
 
     // 1.6 Successful Student Registration with Role Escalation Tampering Attempt
-    const studentEmail = `audit.student.${timestamp}@college.edu`;
+    const studentEmail = `audit.student.${timestamp}@gmail.com`;
     const resStudentReg = await apiRequest('/api/auth/register-student', {
       method: 'POST',
       body: {
@@ -293,9 +293,9 @@ async function runSecurityAuditSuite() {
     });
     const otpHashStored = Boolean(
       verificationOtpRecord &&
-        verificationOtpRecord.otpHash &&
-        verificationOtpRecord.otpHash.length >= 32 &&
-        verificationOtpRecord.attempts === 0
+      verificationOtpRecord.otpHash &&
+      verificationOtpRecord.otpHash.length >= 32 &&
+      verificationOtpRecord.attempts === 0
     );
     recordTest(
       'Brevo OTP: Secure 6-digit OTP hashed and stored in database with 5m expiry',
@@ -497,7 +497,7 @@ async function runSecurityAuditSuite() {
     console.log('\n--- Domain 4: Staff Lifecycle, Department Binding & Cross-Dept Isolation ---');
 
     // 4.1 Admin creates Staff member for Scholarship department
-    const staffEmailScholarship = `staff.scholarship.${timestamp}@college.edu`;
+    const staffEmailScholarship = `staff.scholarship.${timestamp}@gmail.com`;
     const resCreateStaffScholarship = await apiRequest('/api/admin/staff', {
       method: 'POST',
       token: adminToken,
@@ -517,7 +517,7 @@ async function runSecurityAuditSuite() {
     );
 
     // 4.2 Admin creates Staff member for Sports department
-    const staffEmailSports = `staff.sports.${timestamp}@college.edu`;
+    const staffEmailSports = `staff.sports.${timestamp}@gmail.com`;
     const resCreateStaffSports = await apiRequest('/api/admin/staff', {
       method: 'POST',
       token: adminToken,

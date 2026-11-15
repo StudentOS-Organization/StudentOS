@@ -199,6 +199,12 @@ export class OtpService {
       logger.warn(`[Brevo SMTP Not Ready] OTP generated for "${cleanEmail}" (${purpose}) but email could not be sent: ${emailWarning}`);
     }
 
+    if (config.nodeEnv !== 'production') {
+      logger.info(`=====================================================================`);
+      logger.info(`[BREVO OTP DISPATCH] ${purpose.toUpperCase()} code for "${cleanEmail}": ${plainOtp}`);
+      logger.info(`=====================================================================`);
+    }
+
     await AuditService.log({
       userEmail: cleanEmail,
       action: `OTP_ISSUED_${purpose.toUpperCase()}`,
@@ -221,7 +227,7 @@ export class OtpService {
     }
 
     // In test or non-production environment, return plainOtp for automated integration tests
-    if (config.nodeEnv === 'test') {
+    if (config.nodeEnv !== 'production') {
       result.plainOtp = plainOtp;
     }
 

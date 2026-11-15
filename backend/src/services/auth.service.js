@@ -125,7 +125,7 @@ export class AuthService {
 
     // 2. Email validation (Required)
     if (!email || !email.trim()) {
-      throw ApiError.badRequest('College email address is required.');
+      throw ApiError.badRequest('Email address is required.');
     }
     const cleanEmail = email.trim().toLowerCase();
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -217,6 +217,7 @@ export class AuthService {
       },
       isEmailVerified: false, // Enforced unverified until OTP check
       isApproved: false, // Enforced unapproved until manual admin verification
+      approvalStatus: 'pending',
       accountStatus: 'pending',
       verificationType: 'none',
       tokenVersion: 0,
@@ -335,8 +336,9 @@ export class AuthService {
     // 3. Mark email as verified only.
     // KEEP Admin approval as pending!
     user.isEmailVerified = true;
-    // user.isApproved remains false
-    // user.accountStatus remains 'pending'
+    user.isApproved = false;
+    user.approvalStatus = 'pending';
+    user.accountStatus = 'pending';
     await user.save();
 
     await AuditService.log({
@@ -457,7 +459,7 @@ export class AuthService {
           userAgent,
         });
 
-        if (otpResult.plainOtp && config.nodeEnv === 'test') {
+        if (otpResult.plainOtp && config.nodeEnv !== 'production') {
           genericResponse.plainOtp = otpResult.plainOtp;
         }
       } catch (err) {
@@ -702,7 +704,7 @@ export class AuthService {
         userAgent,
       });
 
-      if (user.accountStatus === 'rejected') {
+      if (user.accountStatus === 'rejected' || user.approvalStatus === 'rejected') {
         const reason = user.rejectionReason ? `: ${user.rejectionReason}` : '.';
         throw ApiError.forbidden(`Your registration was not approved${reason}`);
       }
@@ -711,7 +713,7 @@ export class AuthService {
         throw ApiError.forbidden('Your account has been suspended by administration. Please contact the college office.');
       }
 
-      if (user.accountStatus === 'pending' || !user.isApproved) {
+      if (user.accountStatus === 'pending' || user.approvalStatus === 'pending' || !user.isApproved) {
         throw ApiError.forbidden('Your account is awaiting approval from the college administrator. You will be notified via email once approved.');
       }
 

@@ -1,22 +1,43 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   LayoutDashboard,
   Users,
   Briefcase,
   Building2,
   ShieldCheck,
+  Clock,
 } from 'lucide-react';
 import { AdminOverview } from '../../components/admin/AdminOverview.jsx';
+import { PendingStudentsApproval } from '../../components/admin/PendingStudentsApproval.jsx';
 import { StudentsManagement } from '../../components/admin/StudentsManagement.jsx';
 import { StaffManagement } from '../../components/admin/StaffManagement.jsx';
 import { DepartmentsManagement } from '../../components/admin/DepartmentsManagement.jsx';
 import { AuditLogsView } from '../../components/admin/AuditLogsView.jsx';
+import { fetchPendingStudents } from '../../services/api.js';
 
 export function AdminDashboardPage() {
   const [activeTab, setActiveTab] = useState('overview');
   const [initialStudentFilter, setInitialStudentFilter] = useState('');
+  const [pendingCount, setPendingCount] = useState(0);
+
+  const refreshPendingCount = useCallback(async () => {
+    try {
+      const res = await fetchPendingStudents({ limit: 1 });
+      setPendingCount(res?.data?.pagination?.total || res?.data?.students?.length || 0);
+    } catch (e) {
+      // Ignored
+    }
+  }, []);
+
+  useEffect(() => {
+    refreshPendingCount();
+  }, [refreshPendingCount]);
 
   const handleNavigateFromOverview = (tab, params = {}) => {
+    if (tab === 'pending') {
+      setActiveTab('pending');
+      return;
+    }
     if (params.approvalStatus) {
       setInitialStudentFilter(params.approvalStatus);
     } else {
@@ -27,6 +48,12 @@ export function AdminDashboardPage() {
 
   const navTabs = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+    {
+      id: 'pending',
+      label: 'Student Approvals',
+      icon: Clock,
+      badge: pendingCount > 0 ? pendingCount : null,
+    },
     { id: 'students', label: 'Students', icon: Users },
     { id: 'staff', label: 'Staff Accounts', icon: Briefcase },
     { id: 'departments', label: 'Departments', icon: Building2 },
@@ -66,6 +93,15 @@ export function AdminDashboardPage() {
               >
                 <Icon className="w-3.5 h-3.5" />
                 <span>{tab.label}</span>
+                {tab.badge !== null && tab.badge !== undefined && (
+                  <span
+                    className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold leading-none ${
+                      isActive ? 'bg-white text-indigo-700' : 'bg-amber-100 text-amber-800 border border-amber-200'
+                    }`}
+                  >
+                    {tab.badge}
+                  </span>
+                )}
               </button>
             );
           })}
@@ -74,6 +110,7 @@ export function AdminDashboardPage() {
 
       {/* Render Active View */}
       {activeTab === 'overview' && <AdminOverview onNavigateTab={handleNavigateFromOverview} />}
+      {activeTab === 'pending' && <PendingStudentsApproval onStudentProcessed={refreshPendingCount} />}
       {activeTab === 'students' && <StudentsManagement initialApprovalFilter={initialStudentFilter} />}
       {activeTab === 'staff' && <StaffManagement />}
       {activeTab === 'departments' && <DepartmentsManagement />}

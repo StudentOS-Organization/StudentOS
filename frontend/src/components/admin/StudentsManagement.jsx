@@ -238,11 +238,11 @@ export function StudentsManagement({ initialApprovalFilter = '' }) {
                       )}
                     </td>
                     <td className="py-3 px-3">
-                      {student.approvalStatus === 'approved' ? (
+                      {student.approvalStatus === 'approved' || (student.isApproved && student.accountStatus === 'active') ? (
                         <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
                           Approved ({student.verificationType || 'manual'})
                         </span>
-                      ) : student.approvalStatus === 'rejected' ? (
+                      ) : student.approvalStatus === 'rejected' || student.accountStatus === 'rejected' ? (
                         <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200">
                           Rejected
                         </span>
@@ -257,7 +257,9 @@ export function StudentsManagement({ initialApprovalFilter = '' }) {
                         className={`text-[10px] font-semibold px-2 py-0.5 rounded-full capitalize ${
                           student.accountStatus === 'active'
                             ? 'text-emerald-700 bg-emerald-50'
-                            : 'text-slate-600 bg-slate-100'
+                            : student.accountStatus === 'rejected'
+                            ? 'text-rose-700 bg-rose-50'
+                            : 'text-amber-700 bg-amber-50'
                         }`}
                       >
                         {student.accountStatus}
@@ -273,8 +275,8 @@ export function StudentsManagement({ initialApprovalFilter = '' }) {
                           <Eye className="w-3.5 h-3.5" />
                         </button>
 
-                        {/* Approval buttons */}
-                        {student.approvalStatus === 'pending' && (
+                        {/* Approval buttons for pending students */}
+                        {(student.approvalStatus === 'pending' || (!student.isApproved && student.accountStatus !== 'rejected')) && (
                           <>
                             <button
                               onClick={() => handleApprove(student)}
@@ -295,8 +297,8 @@ export function StudentsManagement({ initialApprovalFilter = '' }) {
                           </>
                         )}
 
-                        {/* Account status toggle */}
-                        {student.approvalStatus === 'approved' && (
+                        {/* Account status toggle for approved students */}
+                        {(student.approvalStatus === 'approved' || (student.isApproved && student.accountStatus === 'active')) && (
                           <button
                             onClick={() => handleToggleStatus(student)}
                             disabled={actionLoading}
