@@ -6,8 +6,11 @@ const router = Router();
 
 // Public registration & email verification routes
 router.post('/register-student', AuthController.registerStudent);
+router.post('/register', AuthController.registerStudent);
 router.post('/verify-email-otp', AuthController.verifyEmailOtp);
+router.post('/verify-email', AuthController.verifyEmailOtp);
 router.post('/resend-verification-otp', AuthController.resendVerificationOtp);
+router.post('/resend-otp', AuthController.resendVerificationOtp);
 
 // Public password reset routes
 router.post('/forgot-password', AuthController.forgotPassword);
