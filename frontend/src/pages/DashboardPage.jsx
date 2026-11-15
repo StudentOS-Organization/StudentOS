@@ -3,163 +3,126 @@ import {
   Sparkles,
   Send,
   Upload,
-  Search,
   ArrowRight,
-  FileText,
-  HelpCircle,
-  FileQuestion,
+  BookOpen,
 } from 'lucide-react';
 import { Button } from '../components/ui/Button.jsx';
 
+const suggestedQuestions = [
+  'Help me plan a focused study session',
+  'Explain a difficult concept in simple terms',
+  'How should I prepare for an upcoming exam?',
+  'Break a big assignment into smaller steps',
+];
+
 export function DashboardPage({
   onLaunchPrompt,
-  onOpenChat,
   onOpenUploadModal,
+  onOpenDocuments,
 }) {
   const [queryInput, setQueryInput] = useState('');
 
-  const suggestedQuestions = [
-    'Summarize my uploaded college notice.',
-    'What are the important deadlines?',
-    'Explain this topic in simple words.',
-    'Find information from my documents.',
-  ];
-
-  const handleSearchSubmit = (e) => {
-    e.preventDefault();
-    const trimmed = queryInput.trim();
-    if (!trimmed) return;
-    onLaunchPrompt(trimmed);
+  const handleSearchSubmit = (event) => {
+    event.preventDefault();
+    const prompt = queryInput.trim();
+    if (!prompt) return;
+    onLaunchPrompt(prompt);
   };
 
   return (
-    <div className="p-4 sm:p-6 lg:p-10 max-w-5xl mx-auto space-y-8">
-      {/* A. Welcome Section */}
-      <div className="text-left space-y-2">
-        <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
-          Your college life, simplified.
-        </h1>
-        <p className="text-sm sm:text-base text-slate-500 max-w-2xl leading-relaxed">
-          Ask questions, understand college notices, and find information from your documents.
-        </p>
-      </div>
-
-      {/* B. Main AI Assistant Section (Largest and most prominent) */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-6 sm:p-8 space-y-6">
-        <div className="flex items-center space-x-3">
-          <div className="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600 shadow-2xs">
-            <Sparkles className="w-5 h-5" />
+    <div className="mx-auto max-w-6xl space-y-7 p-4 sm:p-7 lg:p-9">
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-700 via-indigo-700 to-violet-800 px-6 py-8 text-white shadow-lg shadow-indigo-900/10 sm:px-9 sm:py-10">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-14 -top-24 h-72 w-72 rounded-full border border-white/10" />
+        <div aria-hidden="true" className="pointer-events-none absolute -right-2 -top-12 h-48 w-48 rounded-full border border-white/10" />
+        <div className="relative max-w-3xl">
+          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-indigo-100">
+            <Sparkles className="h-3.5 w-3.5" />
+            Your study space
           </div>
-          <div>
-            <h2 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
-              How can I help you today?
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-400">
-              Powered by local Ollama AI • Answers grounded in your documents
-            </p>
-          </div>
-        </div>
+          <h2 className="max-w-2xl text-2xl font-semibold tracking-tight sm:text-3xl lg:text-4xl">
+            Focus on your studies, not the busywork.
+          </h2>
+          <p className="mt-2 max-w-xl text-sm leading-relaxed text-indigo-100 sm:text-base">
+            Ask a question, work through a tough topic, or attach a PDF for answers based on your course materials.
+          </p>
 
-        {/* Clean Message Input & Send Button */}
-        <form onSubmit={handleSearchSubmit} className="relative">
-          <div className="relative flex items-center">
+          <form onSubmit={handleSearchSubmit} className="mt-6 rounded-2xl bg-white p-1.5 shadow-xl shadow-indigo-950/15 sm:flex sm:items-center">
+            <label className="sr-only" htmlFor="dashboard-question">Ask your assistant</label>
             <input
+              id="dashboard-question"
               type="text"
               value={queryInput}
-              onChange={(e) => setQueryInput(e.target.value)}
-              placeholder="Ask anything about your college, studies or documents..."
-              className="w-full pl-4 pr-24 py-3.5 sm:py-4 bg-slate-50/70 border border-slate-200 rounded-xl text-sm sm:text-base text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 focus:bg-white transition-all shadow-xs"
+              onChange={(event) => setQueryInput(event.target.value)}
+              placeholder="What are you working on today?"
+              className="w-full rounded-xl bg-transparent px-4 py-3 text-sm text-slate-900 outline-none placeholder:text-slate-400 sm:py-3.5"
             />
-            <div className="absolute right-2.5">
-              <Button
-                type="submit"
-                size="sm"
-                variant="primary"
-                disabled={!queryInput.trim()}
-                icon={Send}
-                className="rounded-lg text-xs sm:text-sm px-3.5 py-2 font-medium"
-              >
-                Send
-              </Button>
-            </div>
-          </div>
-        </form>
+            <Button
+              type="submit"
+              size="md"
+              disabled={!queryInput.trim()}
+              icon={Send}
+              className="mt-1.5 w-full justify-center rounded-xl sm:mt-0 sm:w-auto"
+            >
+              Ask assistant
+            </Button>
+          </form>
+          <p className="mt-2.5 text-[11px] text-indigo-200">For answers based on a PDF, attach it in chat.</p>
+        </div>
+      </section>
 
-        {/* Suggested Questions Grid */}
-        <div className="space-y-3 pt-2">
-          <div className="flex items-center space-x-1.5 text-xs font-semibold text-slate-400 uppercase tracking-wider">
-            <HelpCircle className="w-3.5 h-3.5 text-slate-400" />
-            <span>Suggested Questions</span>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            {suggestedQuestions.map((question, idx) => (
-              <button
-                key={idx}
-                type="button"
-                onClick={() => onLaunchPrompt(question)}
-                className="p-3.5 rounded-xl border border-slate-200/80 bg-slate-50/40 hover:bg-indigo-50/50 hover:border-indigo-200 transition-all text-left flex items-center justify-between group cursor-pointer"
-              >
-                <span className="text-xs sm:text-sm font-medium text-slate-700 group-hover:text-indigo-700 transition-colors">
-                  {question}
-                </span>
-                <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-indigo-600 transition-colors shrink-0 ml-2" />
-              </button>
-            ))}
+      <section aria-labelledby="suggestions-heading" className="space-y-3">
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <h3 id="suggestions-heading" className="text-sm font-semibold text-slate-900">A place to start</h3>
+            <p className="mt-0.5 text-xs text-slate-500">Pick a prompt or ask your own question.</p>
           </div>
         </div>
-      </div>
-
-      {/* C. Quick Actions (Only 2 Simple Action Cards) */}
-      <div className="space-y-3">
-        <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
-          Quick Actions
-        </h3>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {/* Action 1: Upload Document */}
-          <div
-            onClick={onOpenUploadModal}
-            className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-xs hover:border-indigo-300 hover:shadow-sm transition-all cursor-pointer group flex flex-col justify-between"
-          >
-            <div>
-              <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100 flex items-center justify-center mb-3 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
-                <Upload className="w-5 h-5" />
-              </div>
-              <h4 className="text-base font-semibold text-slate-900 group-hover:text-indigo-600 transition-colors">
-                Upload Document
-              </h4>
-              <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                Add college circulars, exam notices, or course materials in PDF format.
-              </p>
-            </div>
-            <div className="mt-4 flex items-center text-xs font-medium text-indigo-600 group-hover:text-indigo-700">
-              <span>Upload PDF now</span>
-              <ArrowRight className="w-3.5 h-3.5 ml-1 transition-transform group-hover:translate-x-1" />
-            </div>
-          </div>
-
-          {/* Action 2: Find Information */}
-          <div
-            onClick={() => onLaunchPrompt('Find information from my documents.')}
-            className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-xs hover:border-indigo-300 hover:shadow-sm transition-all cursor-pointer group flex flex-col justify-between"
-          >
-            <div>
-              <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 border border-purple-100 flex items-center justify-center mb-3 group-hover:bg-purple-600 group-hover:text-white transition-colors">
-                <Search className="w-5 h-5" />
-              </div>
-              <h4 className="text-base font-semibold text-slate-900 group-hover:text-purple-600 transition-colors">
-                Find Information
-              </h4>
-              <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                Search for deadlines, exam rules, and course facts grounded in your files.
-              </p>
-            </div>
-            <div className="mt-4 flex items-center text-xs font-medium text-purple-600 group-hover:text-purple-700">
-              <span>Search documents with AI</span>
-              <ArrowRight className="w-3.5 h-3.5 ml-1 transition-transform group-hover:translate-x-1" />
-            </div>
-          </div>
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          {suggestedQuestions.map((question) => (
+            <button
+              key={question}
+              type="button"
+              onClick={() => onLaunchPrompt(question)}
+              className="group flex min-h-14 items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-left transition-all hover:border-indigo-200 hover:bg-indigo-50/40 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+            >
+              <span className="text-sm font-medium text-slate-700 group-hover:text-indigo-700">{question}</span>
+              <ArrowRight className="h-4 w-4 shrink-0 text-slate-300 transition-transform group-hover:translate-x-0.5 group-hover:text-indigo-600" />
+            </button>
+          ))}
         </div>
-      </div>
+      </section>
+
+      <section aria-label="Quick actions" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <button
+          type="button"
+          onClick={onOpenUploadModal}
+          className="group flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 text-left transition-all hover:border-indigo-200 hover:shadow-sm sm:p-5"
+        >
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 transition-colors group-hover:bg-indigo-600 group-hover:text-white">
+            <Upload className="h-5 w-5" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-semibold text-slate-900">Add a course PDF</span>
+            <span className="mt-0.5 block text-xs leading-relaxed text-slate-500">Keep notices and study materials in one place.</span>
+          </span>
+          <ArrowRight className="h-4 w-4 shrink-0 text-slate-300 group-hover:text-indigo-600" />
+        </button>
+
+        <button
+          type="button"
+          onClick={onOpenDocuments}
+          className="group flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 text-left transition-all hover:border-indigo-200 hover:shadow-sm sm:p-5"
+        >
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 transition-colors group-hover:bg-emerald-600 group-hover:text-white">
+            <BookOpen className="h-5 w-5" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-semibold text-slate-900">Browse your documents</span>
+            <span className="mt-0.5 block text-xs leading-relaxed text-slate-500">Open, review, or ask a question about a PDF.</span>
+          </span>
+          <ArrowRight className="h-4 w-4 shrink-0 text-slate-300 group-hover:text-emerald-700" />
+        </button>
+      </section>
     </div>
   );
 }

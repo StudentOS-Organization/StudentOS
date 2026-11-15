@@ -1,11 +1,10 @@
 import React from 'react';
-import { Menu, Sparkles, Plus, Upload } from 'lucide-react';
+import { Menu, Upload } from 'lucide-react';
 import { Button } from '../ui/Button.jsx';
 
 export function Header({
   activeTab,
   onOpenSidebar,
-  onOpenChat,
   onOpenDocUpload,
 }) {
   const getTabTitle = () => {
@@ -23,7 +22,7 @@ export function Header({
 
   return (
     <header className="h-16 bg-white border-b border-slate-200/80 px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30">
-      {/* Left: Mobile Menu & Current Page Title */}
+      {/* Current page */}
       <div className="flex items-center space-x-3">
         <button
           onClick={onOpenSidebar}
@@ -40,32 +39,18 @@ export function Header({
         </div>
       </div>
 
-      {/* Right: Quick Action Buttons */}
-      <div className="flex items-center space-x-2.5">
-        {activeTab !== 'chat' && (
-          <Button
-            size="sm"
-            variant="outline"
-            icon={Sparkles}
-            onClick={onOpenChat}
-            className="text-xs"
-          >
-            Ask Assistant
-          </Button>
-        )}
-
-        {activeTab !== 'documents' && onOpenDocUpload && (
-          <Button
-            size="sm"
-            variant="primary"
-            icon={Upload}
-            onClick={onOpenDocUpload}
-            className="text-xs"
-          >
-            Upload PDF
-          </Button>
-        )}
-      </div>
+      {/* Keep upload available while chatting; other screens have their own primary action. */}
+      {activeTab === 'chat' && onOpenDocUpload && (
+        <Button
+          size="sm"
+          variant="primary"
+          icon={Upload}
+          onClick={onOpenDocUpload}
+          className="text-xs"
+        >
+          Add a PDF
+        </Button>
+      )}
     </header>
   );
 }

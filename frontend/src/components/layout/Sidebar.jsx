@@ -4,8 +4,6 @@ import {
   LayoutDashboard,
   Sparkles,
   FileText,
-  CheckCircle2,
-  AlertCircle,
   X,
 } from 'lucide-react';
 
@@ -34,6 +32,9 @@ export function Sidebar({
       icon: FileText,
     },
   ];
+  const checkingStatus = backendConnected === null;
+  const assistantReady = Boolean(backendConnected && aiStatus?.connected);
+  const documentSearchReady = Boolean(backendConnected && aiStatus?.ragReady);
 
   return (
     <>
@@ -74,58 +75,52 @@ export function Sidebar({
           </button>
         </div>
 
-        {/* Simplified Navigation */}
-        <div className="flex-1 px-3 py-4 space-y-1">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                onClick={() => {
-                  onSelectTab(item.id);
-                  if (onClose) onClose();
-                }}
-                className={`w-full flex items-center px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
-                  isActive
-                    ? 'bg-indigo-50 text-indigo-700 font-semibold'
-                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-                }`}
-              >
-                <Icon
-                  className={`w-4 h-4 mr-3 shrink-0 ${
-                    isActive ? 'text-indigo-600' : 'text-slate-400'
+        <nav aria-label="Main navigation" className="flex-1 px-3 py-6">
+          <p className="px-3.5 mb-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">Workspace</p>
+          <div className="space-y-1">
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const isActive = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  aria-current={isActive ? 'page' : undefined}
+                  onClick={() => {
+                    onSelectTab(item.id);
+                    if (onClose) onClose();
+                  }}
+                  className={`w-full flex items-center px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
+                    isActive
+                      ? 'bg-indigo-50 text-indigo-700 font-semibold shadow-[inset_2px_0_0_#4f46e5]'
+                      : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                   }`}
-                />
-                <span>{item.label}</span>
-              </button>
-            );
-          })}
-        </div>
+                >
+                  <Icon
+                    className={`w-4 h-4 mr-3 shrink-0 ${
+                      isActive ? 'text-indigo-600' : 'text-slate-400'
+                    }`}
+                  />
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </nav>
 
-        {/* AI & Backend Connection Status */}
-        <div className="p-3 border-t border-slate-100 bg-slate-50/70">
-          <div className="p-2.5 rounded-lg bg-white border border-slate-200 text-xs space-y-1.5">
-            <div className="flex items-center justify-between text-[11px]">
-              <span className="text-slate-600 font-medium">Local AI</span>
-              {aiStatus?.connected ? (
-                <span className="inline-flex items-center text-[10px] text-emerald-700 font-medium">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1 animate-pulse" />
-                  qwen3:4b
-                </span>
-              ) : backendConnected ? (
-                <span className="text-[10px] text-amber-600 font-medium">Connecting...</span>
-              ) : (
-                <span className="inline-flex items-center text-[10px] text-slate-400 font-medium">
-                  <AlertCircle className="w-3 h-3 mr-1 text-slate-400" />
-                  Offline
-                </span>
-              )}
+        <div className="border-t border-slate-100 bg-slate-50/70 p-4">
+          <div className="rounded-xl border border-slate-200 bg-white p-3">
+            <div className="mb-2.5 flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-slate-700">Assistant</span>
+              <span className={`inline-flex items-center gap-1.5 text-[10px] font-medium ${checkingStatus ? 'text-slate-400' : assistantReady ? 'text-emerald-700' : 'text-rose-600'}`}>
+                <span className={`h-1.5 w-1.5 rounded-full ${checkingStatus ? 'bg-slate-300' : assistantReady ? 'bg-emerald-500' : 'bg-rose-500'}`} />
+                {checkingStatus ? 'Checking' : assistantReady ? 'Ready' : 'Offline'}
+              </span>
             </div>
-
-            <div className="flex items-center justify-between text-[10px] text-slate-400 pt-1 border-t border-slate-100">
-              <span>RAG Engine</span>
-              <span className="text-slate-500 font-medium">nomic-embed</span>
+            <div className="flex items-center justify-between border-t border-slate-100 pt-2 text-[10px] text-slate-500">
+              <span>Document search</span>
+              <span className={`font-medium ${checkingStatus ? 'text-slate-400' : documentSearchReady ? 'text-emerald-700' : 'text-slate-500'}`}>
+                {checkingStatus ? 'Checking' : !backendConnected ? 'Offline' : documentSearchReady ? 'Ready' : 'Unavailable'}
+              </span>
             </div>
           </div>
         </div>

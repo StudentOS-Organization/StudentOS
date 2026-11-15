@@ -20,8 +20,9 @@ export function MessageBubble({ message }) {
   const isUser = message.sender === 'user';
   const isSystem = message.sender === 'system';
   const isError = Boolean(message.isError);
-  const isRag = Boolean(message.mode === 'rag' || message.isGrounded || (message.sources && message.sources.length > 0));
   const hasSources = message.sources && message.sources.length > 0;
+  const isGrounded = Boolean(message.isGrounded || hasSources);
+  const isRag = Boolean(message.mode === 'rag');
 
   const handleCopy = () => {
     if (!message.text) return;
@@ -44,7 +45,7 @@ export function MessageBubble({ message }) {
               ? 'bg-rose-50 text-rose-700 border-rose-200'
               : isSystem
                 ? 'bg-amber-50 text-amber-700 border-amber-200'
-                : isRag
+                : isGrounded
                   ? 'bg-emerald-600 text-white border-emerald-700'
                   : 'bg-indigo-600 text-white border-indigo-700'
             }`}
@@ -64,7 +65,7 @@ export function MessageBubble({ message }) {
 
         {/* Message Container */}
         <div className="min-w-0 flex-1">
-          {/* Header (Sender, Badges & Time) */}
+          {/* Header and time */}
           <div
             className={`flex flex-wrap items-center gap-1.5 mb-1 text-[11px] text-slate-400 ${isUser ? 'justify-end' : 'justify-start'
               }`}
@@ -73,32 +74,11 @@ export function MessageBubble({ message }) {
               {isUser ? 'You' : isError ? 'Error' : isSystem ? 'System Notice' : 'StudentOS Assistant'}
             </span>
 
-            {/* Mode & Model Badges for Assistant */}
-            {!isUser && !isError && !isSystem && (
-              <>
-                {isRag ? (
-                  <span className="inline-flex items-center px-1.5 py-0.2 rounded text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium">
-                    <ShieldCheck className="w-3 h-3 mr-1" />
-                    RAG Grounded
-                  </span>
-                ) : (
-                  <span className="px-1.5 py-0.2 rounded text-[10px] bg-slate-100 text-slate-600 border border-slate-200 font-medium">
-                    Direct AI
-                  </span>
-                )}
-
-                {message.model && (
-                  <span className="px-1.5 py-0.2 rounded text-[10px] bg-slate-100 text-slate-600 border border-slate-200 font-mono">
-                    {message.model}
-                  </span>
-                )}
-
-                {message.embeddingModel && isRag && (
-                  <span className="hidden sm:inline-block px-1.5 py-0.2 rounded text-[10px] bg-indigo-50 text-indigo-700 border border-indigo-200 font-mono">
-                    emb: {message.embeddingModel}
-                  </span>
-                )}
-              </>
+            {!isUser && !isError && !isSystem && isGrounded && (
+              <span className="inline-flex items-center gap-1 rounded border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700">
+                <ShieldCheck className="h-3 w-3" />
+                Based on your PDF
+              </span>
             )}
 
             <span>•</span>
@@ -110,10 +90,10 @@ export function MessageBubble({ message }) {
             <div className={`mb-1.5 flex ${isUser ? 'justify-end' : 'justify-start'}`}>
               <div className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-md bg-slate-100 border border-slate-200 text-slate-700 text-[11px]">
                 <FileText className="w-3.5 h-3.5 text-slate-500" />
-                <span className="font-medium truncate max-w-[240px]">
-                  {message.attachedDoc.title}
+                  <span className="font-medium truncate max-w-[240px]">
+                  {message.attachedDoc.title || message.attachedDoc.originalFilename}
                 </span>
-                <span className="text-[10px] text-slate-400">({message.attachedDoc.course})</span>
+                {message.attachedDoc.course && <span className="text-[10px] text-slate-400">({message.attachedDoc.course})</span>}
               </div>
             </div>
           )}
@@ -143,21 +123,21 @@ export function MessageBubble({ message }) {
             )}
           </div>
 
-          {/* Source Document Citations Section (RAG Requirement) */}
+          {/* Document sources */}
           {!isUser && hasSources && (
             <div className="mt-2 text-xs">
               <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200/90">
                 <div className="flex items-center justify-between mb-1.5">
                   <div className="flex items-center space-x-1.5 text-slate-700 font-medium">
                     <FileText className="w-3.5 h-3.5 text-emerald-600" />
-                    <span>Verified Academic Sources ({message.sources.length})</span>
+                    <span>Sources from your PDF ({message.sources.length})</span>
                   </div>
                   {message.retrievedChunks && message.retrievedChunks.length > 0 && (
                     <button
                       onClick={() => setShowSources(!showSources)}
                       className="inline-flex items-center space-x-1 text-[11px] text-indigo-600 hover:text-indigo-800 cursor-pointer"
                     >
-                      <span>{showSources ? 'Hide Excerpts' : 'View Excerpts'}</span>
+                      <span>{showSources ? 'Hide passages' : 'View passages'}</span>
                       {showSources ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
                     </button>
                   )}
@@ -179,11 +159,6 @@ export function MessageBubble({ message }) {
                           {src.course}
                         </span>
                       )}
-                      {src.similarity && (
-                        <span className="text-[10px] text-emerald-600 font-semibold">
-                          {(src.similarity * 100).toFixed(0)}% match
-                        </span>
-                      )}
                     </div>
                   ))}
                 </div>
@@ -193,7 +168,7 @@ export function MessageBubble({ message }) {
                   <div className="mt-2.5 pt-2 border-t border-slate-200 space-y-2">
                     <div className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider flex items-center">
                       <Layers className="w-3 h-3 mr-1" />
-                      Retrieved Context Chunks (Passed to LLM)
+                      Passages used in this answer
                     </div>
                     {message.retrievedChunks.map((chunk, cIdx) => (
                       <div
@@ -202,10 +177,7 @@ export function MessageBubble({ message }) {
                       >
                         <div className="text-[10px] text-slate-400 mb-1 font-sans flex items-center justify-between">
                           <span>
-                            Chunk #{chunk.chunkIndex} from <strong>{chunk.sourceFilename}</strong>
-                          </span>
-                          <span className="text-emerald-600 font-medium">
-                            {(chunk.similarity * 100).toFixed(1)}% similarity
+                            Section {chunk.chunkIndex} from <strong>{chunk.sourceFilename}</strong>
                           </span>
                         </div>
                         {chunk.text}
@@ -221,7 +193,7 @@ export function MessageBubble({ message }) {
           {!isUser && isRag && !hasSources && (
             <div className="mt-1.5 flex items-center space-x-1.5 text-[11px] text-amber-700 bg-amber-50 px-2.5 py-1 rounded border border-amber-200">
               <Info className="w-3.5 h-3.5 shrink-0" />
-              <span>No document matches above threshold in local library. No facts hallucinated.</span>
+              <span>I couldn't find a matching passage in this PDF. Try rephrasing or asking about another section.</span>
             </div>
           )}
         </div>

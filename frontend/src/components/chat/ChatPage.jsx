@@ -7,7 +7,6 @@ import {
   X,
   FileText,
   AlertCircle,
-  ShieldCheck,
 } from 'lucide-react';
 import { Button } from '../ui/Button.jsx';
 import { MessageBubble } from './MessageBubble.jsx';
@@ -71,8 +70,7 @@ export function ChatPage({ initialPrompt = '', initialDoc = null, onClearInitial
     setIsLoading(true);
 
     try {
-      // Use document grounding only when a document is attached. General questions
-      // should skip the embedding search and use the faster conversational path.
+      // Run document search only when the user has attached a PDF.
       const result = await sendChatMessage({
         message: trimmed,
         conversationId: conversationId || undefined,
@@ -84,7 +82,7 @@ export function ChatPage({ initialPrompt = '', initialDoc = null, onClearInitial
         setConversationId(result.conversationId);
       }
 
-      // 3. Append real assistant response with grounded citations and sources
+      // Add the assistant reply and any source passages returned by the API.
       if (result.message) {
         setMessages((prev) => [
           ...prev,
@@ -95,30 +93,16 @@ export function ChatPage({ initialPrompt = '', initialDoc = null, onClearInitial
             timestamp:
               result.message.timestamp ||
               new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-            model: result.message.model || 'qwen3:4b',
-            embeddingModel: result.message.embeddingModel,
             isGrounded: Boolean(result.message.isGrounded),
             sources: result.message.sources || [],
             retrievedChunks: result.message.retrievedChunks || [],
-            mode: result.message.mode || 'rag',
+            mode: result.message.mode || (currentDoc ? 'rag' : 'chat'),
           },
         ]);
       }
     } catch (err) {
-      const errorMessage = err.message || 'Unable to connect to AI service via Express backend.';
+      const errorMessage = err.message || 'The assistant is unavailable right now. Please try again.';
       setErrorBanner(errorMessage);
-
-      // Append structured error message into message flow
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `err-${Date.now()}`,
-          sender: 'system',
-          isError: true,
-          text: `Inquiry failed: ${errorMessage}\n\nPlease ensure the backend is running on port 5000 and Ollama is active with "qwen3:4b" and "nomic-embed-text".`,
-          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        },
-      ]);
     } finally {
       setIsLoading(false);
     }
@@ -137,7 +121,6 @@ export function ChatPage({ initialPrompt = '', initialDoc = null, onClearInitial
     setAttachedDoc(null);
     setConversationId(null);
     setErrorBanner(null);
-    setIsLoading(false);
   };
 
   const handleSelectSuggestedQuestion = (question) => {
@@ -145,46 +128,32 @@ export function ChatPage({ initialPrompt = '', initialDoc = null, onClearInitial
   };
 
   return (
-    <div className="flex flex-col h-[calc(100vh-4rem)] bg-slate-50">
-      {/* Top Header of Chat */}
-      <div className="bg-white border-b border-slate-200/80 px-4 sm:px-6 py-3 flex items-center justify-between shrink-0">
-        <div className="flex items-center space-x-3">
-          <div className="w-8 h-8 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600 shadow-2xs">
-            <Sparkles className="w-4 h-4" />
-          </div>
-          <div>
-            <h2 className="text-sm font-semibold text-slate-900">StudentOS Assistant</h2>
-            <p className="text-[11px] text-slate-400">
-              Ollama (qwen3:4b) • Grounded in your uploaded documents
-            </p>
-          </div>
+    <div className="flex h-full min-h-[30rem] flex-col bg-slate-50">
+      {messages.length > 0 && (
+        <div className="flex shrink-0 justify-end border-b border-slate-200/80 bg-white px-4 py-2 sm:px-6">
+          <Button
+            size="sm"
+            variant="ghost"
+            icon={RotateCcw}
+            onClick={handleClearConversation}
+            disabled={isLoading}
+            className="text-xs text-slate-500 hover:text-slate-900"
+          >
+            New conversation
+          </Button>
         </div>
-
-        {/* Action Controls */}
-        <div className="flex items-center space-x-2">
-          {messages.length > 0 && (
-            <Button
-              size="sm"
-              variant="outline"
-              icon={RotateCcw}
-              onClick={handleClearConversation}
-              className="text-xs text-slate-600 hover:text-slate-900"
-            >
-              Clear Conversation
-            </Button>
-          )}
-        </div>
-      </div>
-
+      )}
       {/* Global Error Banner */}
       {errorBanner && (
-        <div className="bg-rose-50 border-b border-rose-200 px-4 py-2 flex items-center justify-between text-xs text-rose-800">
+        <div role="alert" className="bg-rose-50 border-b border-rose-200 px-4 py-2 flex items-center justify-between text-xs text-rose-800">
           <div className="flex items-center space-x-2 min-w-0">
             <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
             <span className="truncate">{errorBanner}</span>
           </div>
           <button
+            type="button"
             onClick={() => setErrorBanner(null)}
+            aria-label="Dismiss error"
             className="text-rose-600 hover:text-rose-900 p-1 cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
@@ -195,7 +164,9 @@ export function ChatPage({ initialPrompt = '', initialDoc = null, onClearInitial
       {/* Messages Scroll Area */}
       <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
         {messages.length === 0 ? (
-          <EmptyChatState onSelectQuestion={handleSelectSuggestedQuestion} />
+          <div className="flex h-full items-center">
+            <EmptyChatState onSelectQuestion={handleSelectSuggestedQuestion} />
+          </div>
         ) : (
           <div className="max-w-3xl mx-auto space-y-4">
             {messages.map((msg) => (
@@ -260,7 +231,7 @@ export function ChatPage({ initialPrompt = '', initialDoc = null, onClearInitial
               placeholder={
                 isLoading
                   ? 'Generating response...'
-                  : 'Ask anything about your college, studies or documents... (Enter to send, Shift+Enter for newline)'
+                  : 'Ask a question, or attach a PDF for document specific answers…'
               }
               className="w-full px-4 pt-3 pb-11 bg-transparent text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none resize-none leading-relaxed disabled:opacity-60"
             />

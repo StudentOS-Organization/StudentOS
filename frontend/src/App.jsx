@@ -65,8 +65,8 @@ export function App() {
         return (
           <DashboardPage
             onLaunchPrompt={handleLaunchPrompt}
-            onOpenChat={() => setActiveTab('chat')}
             onOpenUploadModal={() => setIsGlobalUploadOpen(true)}
+            onOpenDocuments={() => setActiveTab('documents')}
           />
         );
       case 'chat':
@@ -91,16 +91,15 @@ export function App() {
         return (
           <DashboardPage
             onLaunchPrompt={handleLaunchPrompt}
-            onOpenChat={() => setActiveTab('chat')}
             onOpenUploadModal={() => setIsGlobalUploadOpen(true)}
+            onOpenDocuments={() => setActiveTab('documents')}
           />
         );
     }
   };
 
   return (
-    <div className="flex h-screen bg-[#f8fafc] text-slate-900 font-sans antialiased overflow-hidden">
-      {/* Left Sidebar (Only Dashboard, AI Assistant, My Documents) */}
+    <div className="flex h-screen bg-[#f7f8fc] text-slate-900 font-sans antialiased overflow-hidden">
       <Sidebar
         activeTab={activeTab}
         onSelectTab={(tab) => setActiveTab(tab)}
@@ -116,7 +115,6 @@ export function App() {
         <Header
           activeTab={activeTab}
           onOpenSidebar={() => setIsSidebarOpen(true)}
-          onOpenChat={() => setActiveTab('chat')}
           onOpenDocUpload={() => setIsGlobalUploadOpen(true)}
         />
 
@@ -130,7 +128,7 @@ export function App() {
       <UploadDocumentModal
         isOpen={isGlobalUploadOpen}
         onClose={() => setIsGlobalUploadOpen(false)}
-        onUploadSuccess={(newDoc) => {
+        onUploadSuccess={() => {
           setActiveTab('documents');
         }}
       />

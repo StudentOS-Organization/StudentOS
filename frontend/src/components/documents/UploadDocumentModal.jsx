@@ -5,9 +5,6 @@ import {
   FileText,
   CheckCircle2,
   AlertCircle,
-  Clock,
-  Sparkles,
-  ArrowRight,
 } from 'lucide-react';
 import { Button } from '../ui/Button.jsx';
 import { uploadDocument } from '../../services/api.js';
@@ -15,8 +12,7 @@ import { uploadDocument } from '../../services/api.js';
 export function UploadDocumentModal({ isOpen, onClose, onUploadSuccess }) {
   const [selectedFile, setSelectedFile] = useState(null);
   const [title, setTitle] = useState('');
-  const [status, setStatus] = useState('idle'); // 'idle' | 'uploading' | 'processing' | 'success' | 'error'
-  const [statusMessage, setStatusMessage] = useState('');
+  const [status, setStatus] = useState('idle'); // 'idle' | 'processing' | 'success' | 'error'
   const [errorDetails, setErrorDetails] = useState(null);
   const [uploadedResult, setUploadedResult] = useState(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -90,8 +86,7 @@ export function UploadDocumentModal({ isOpen, onClose, onUploadSuccess }) {
       return;
     }
 
-    setStatus('uploading');
-    setStatusMessage('Uploading PDF...');
+    setStatus('processing');
     setErrorDetails(null);
 
     const formData = new FormData();
@@ -101,15 +96,9 @@ export function UploadDocumentModal({ isOpen, onClose, onUploadSuccess }) {
     formData.append('category', 'College Document');
 
     try {
-      setTimeout(() => {
-        setStatus('processing');
-        setStatusMessage('Extracting text and generating RAG embeddings...');
-      }, 500);
-
       const response = await uploadDocument(formData);
 
       setStatus('success');
-      setStatusMessage('PDF uploaded and indexed successfully!');
       setUploadedResult(response.document);
 
       if (onUploadSuccess) {
@@ -125,14 +114,13 @@ export function UploadDocumentModal({ isOpen, onClose, onUploadSuccess }) {
     setSelectedFile(null);
     setTitle('');
     setStatus('idle');
-    setStatusMessage('');
     setErrorDetails(null);
     setUploadedResult(null);
   };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full overflow-hidden">
+      <div role="dialog" aria-modal="true" aria-labelledby="upload-document-title" className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full overflow-hidden">
         {/* Header */}
         <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
           <div className="flex items-center space-x-2.5">
@@ -140,13 +128,14 @@ export function UploadDocumentModal({ isOpen, onClose, onUploadSuccess }) {
               <Upload className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-sm font-semibold text-slate-900">Upload PDF Document</h3>
-              <p className="text-xs text-slate-500">Text extraction & automatic AI embedding</p>
+              <h3 id="upload-document-title" className="text-sm font-semibold text-slate-900">Add a PDF</h3>
+              <p className="text-xs text-slate-500">Add a course PDF to your library.</p>
             </div>
           </div>
 
           <button
             onClick={onClose}
+            aria-label="Close upload dialog"
             className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer"
           >
             <X className="w-4 h-4" />
@@ -165,7 +154,7 @@ export function UploadDocumentModal({ isOpen, onClose, onUploadSuccess }) {
               <div>
                 <h4 className="text-sm font-semibold text-slate-900">Upload Complete</h4>
                 <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
-                  "{uploadedResult.title || uploadedResult.originalFilename}" is ready for AI questions.
+                  "{uploadedResult.title || uploadedResult.originalFilename}" is now in your library.
                 </p>
               </div>
 
@@ -180,7 +169,7 @@ export function UploadDocumentModal({ isOpen, onClose, onUploadSuccess }) {
                   <p className="text-xs font-bold text-slate-800">{uploadedResult.wordCount}</p>
                 </div>
                 <div>
-                  <span className="text-[10px] text-slate-400 font-medium uppercase">RAG Chunks</span>
+                  <span className="text-[10px] text-slate-400 font-medium uppercase">Text sections</span>
                   <p className="text-xs font-bold text-indigo-600">{uploadedResult.ragChunksCount}</p>
                 </div>
               </div>
@@ -210,7 +199,7 @@ export function UploadDocumentModal({ isOpen, onClose, onUploadSuccess }) {
                 onDragOver={handleDragOver}
                 onDragLeave={handleDragLeave}
                 onDrop={handleDrop}
-                onClick={() => fileInputRef.current?.click()}
+                onClick={() => status !== 'processing' && fileInputRef.current?.click()}
                 className={`border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-all ${
                   isDragging
                     ? 'border-indigo-500 bg-indigo-50/50'
@@ -223,6 +212,7 @@ export function UploadDocumentModal({ isOpen, onClose, onUploadSuccess }) {
                   ref={fileInputRef}
                   type="file"
                   accept=".pdf,application/pdf"
+                  disabled={status === 'processing'}
                   onChange={(e) => handleFileChange(e.target.files[0])}
                   className="hidden"
                 />
@@ -266,7 +256,7 @@ export function UploadDocumentModal({ isOpen, onClose, onUploadSuccess }) {
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="e.g. End Semester Exam Schedule Notice"
-                  disabled={status === 'uploading' || status === 'processing'}
+                  disabled={status === 'processing'}
                   className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:bg-white"
                 />
               </div>
@@ -278,7 +268,7 @@ export function UploadDocumentModal({ isOpen, onClose, onUploadSuccess }) {
                   size="sm"
                   variant="outline"
                   onClick={onClose}
-                  disabled={status === 'uploading' || status === 'processing'}
+                  disabled={status === 'processing'}
                   className="text-xs"
                 >
                   Cancel
@@ -288,16 +278,14 @@ export function UploadDocumentModal({ isOpen, onClose, onUploadSuccess }) {
                   type="submit"
                   size="sm"
                   variant="primary"
-                  disabled={!selectedFile || status === 'uploading' || status === 'processing'}
-                  loading={status === 'uploading' || status === 'processing'}
+                  disabled={!selectedFile || status === 'processing'}
+                  loading={status === 'processing'}
                   icon={Upload}
                   className="text-xs"
                 >
                   {status === 'processing'
-                    ? 'Processing & Embedding...'
-                    : status === 'uploading'
-                    ? 'Uploading...'
-                    : 'Upload & Index'}
+                    ? 'Preparing PDF...'
+                    : 'Upload PDF'}
                 </Button>
               </div>
             </form>

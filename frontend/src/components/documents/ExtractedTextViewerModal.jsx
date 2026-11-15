@@ -5,9 +5,6 @@ import {
   Copy,
   Check,
   Layers,
-  BookOpen,
-  Info,
-  Download,
 } from 'lucide-react';
 import { Button } from '../ui/Button.jsx';
 import { fetchDocumentText } from '../../services/api.js';
@@ -56,7 +53,7 @@ export function ExtractedTextViewerModal({ isOpen, onClose, document }) {
             </div>
             <div className="min-w-0">
               <h3 className="text-sm font-semibold text-slate-900 truncate">
-                {document.title}
+                {document.title || document.originalFilename}
               </h3>
               <div className="flex items-center space-x-2 text-[10px] text-slate-400 mt-0.5">
                 <span className="font-semibold text-slate-700 px-1.5 py-0.2 rounded bg-slate-100 border border-slate-200">
@@ -67,7 +64,7 @@ export function ExtractedTextViewerModal({ isOpen, onClose, document }) {
                 <span>•</span>
                 <span>{document.wordCount || data?.wordCount || 'N/A'} words</span>
                 <span>•</span>
-                <span className="text-indigo-600 font-medium">RAG Prepared</span>
+                <span className="text-indigo-600 font-medium">Text extracted</span>
               </div>
             </div>
           </div>
@@ -113,12 +110,12 @@ export function ExtractedTextViewerModal({ isOpen, onClose, document }) {
                   : 'text-slate-600 hover:bg-slate-100'
               }`}
             >
-              Prepared RAG Chunks ({data?.preparedChunks?.length || 0})
+              Text sections ({data?.preparedChunks?.length || 0})
             </button>
           </div>
 
           <span className="text-[10px] text-slate-400 hidden sm:inline">
-            Phase 5 Document Parser
+            Extracted text and sections
           </span>
         </div>
 
@@ -143,8 +140,8 @@ export function ExtractedTextViewerModal({ isOpen, onClose, document }) {
           ) : (
             <div className="space-y-3">
               <div className="p-3 bg-indigo-50/70 border border-indigo-100 rounded-lg text-xs text-indigo-800">
-                <span className="font-semibold block mb-0.5">RAG Ingestion Ready:</span>
-                Text is pre-chunked into semantic windows with overlap. In Phase 6, each chunk will receive a vector embedding.
+                <span className="font-semibold block mb-0.5">Search context:</span>
+                The document text is divided into sections that can be used as context for document questions.
               </div>
 
               {(!data?.preparedChunks || data.preparedChunks.length === 0) ? (
@@ -173,7 +170,7 @@ export function ExtractedTextViewerModal({ isOpen, onClose, document }) {
 
         {/* Footer */}
         <div className="px-5 py-3 border-t border-slate-100 bg-slate-50/80 flex items-center justify-between text-xs text-slate-500 shrink-0">
-          <span>StudentOS Local Document Store</span>
+          <span>Document details</span>
           <Button variant="outline" size="xs" onClick={onClose}>
             Close
           </Button>

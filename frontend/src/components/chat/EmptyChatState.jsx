@@ -3,10 +3,10 @@ import { Sparkles, ArrowRight } from 'lucide-react';
 
 export function EmptyChatState({ onSelectQuestion }) {
   const suggestedQuestions = [
-    'Summarize my uploaded college notice.',
-    'What are the important deadlines?',
-    'Explain this topic in simple words.',
-    'Find information from my documents.',
+    'Explain a difficult topic step by step',
+    'Help me plan a focused study session',
+    'Break an assignment into smaller steps',
+    'Make a quick revision plan for an exam',
   ];
 
   return (
@@ -17,10 +17,10 @@ export function EmptyChatState({ onSelectQuestion }) {
       </div>
 
       <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
-        StudentOS Assistant
+        How can I help?
       </h2>
       <p className="text-xs sm:text-sm text-slate-500 mt-1.5 max-w-md mx-auto leading-relaxed">
-        Ask questions about your college circulars, study materials, or general coursework.
+        Ask a question or attach one of your PDFs to get an answer based on its contents.
       </p>
 
       {/* Suggested Questions Grid */}
