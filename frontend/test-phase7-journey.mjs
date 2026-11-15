@@ -75,7 +75,7 @@ async function runPhase7Journey() {
       email: studentEmail,
       password: studentPassword,
       confirmPassword: studentPassword,
-      academicBranch: 'Computer Science and Engineering',
+      academicBranch: 'Computer Science & Engineering',
       rollNumber: 'CS-101',
       academicYear: '2nd Year',
       division: 'A',
@@ -115,7 +115,7 @@ async function runPhase7Journey() {
       email: dummyEmail,
       password: studentPassword,
       confirmPassword: studentPassword,
-      academicBranch: 'Computer Science and Engineering',
+      academicBranch: 'Computer Science & Engineering',
       rollNumber: 'CS-999',
       academicYear: '1st Year',
     });

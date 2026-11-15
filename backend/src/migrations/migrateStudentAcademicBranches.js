@@ -1,13 +1,13 @@
 import { User } from '../models/user.model.js';
 import { logger } from '../utils/logger.js';
-import { ACADEMIC_BRANCHES } from '../config/academicBranches.js';
+import { getCanonicalAcademicBranch } from '../config/academicBranches.js';
 
 /**
  * Migrates existing student records to the corrected Academic Branch architecture.
  *
  * Requirements addressed:
  * 1. Decouples students from administrative Staff document departments.
- * 2. Ensures every student has a valid academicBranch string.
+ * 2. Ensures every student has one of the 4 recognized academic branches.
  * 3. Preserves all existing user records, password hashes, and verification statuses.
  * 4. Is completely idempotent: safe to run multiple times.
  *
@@ -15,7 +15,7 @@ import { ACADEMIC_BRANCHES } from '../config/academicBranches.js';
  */
 export async function migrateStudentAcademicBranches() {
   try {
-    const defaultBranch = ACADEMIC_BRANCHES[0].name; // 'Computer Science and Engineering'
+    const defaultBranch = 'Computer Science & Engineering';
 
     const students = await User.find({ role: 'student' });
     let migratedCount = 0;
@@ -23,9 +23,12 @@ export async function migrateStudentAcademicBranches() {
     for (const student of students) {
       let needsSave = false;
 
-      // 1. Assign academicBranch if missing or empty
-      if (!student.academicBranch) {
-        student.academicBranch = defaultBranch;
+      // 1. Assign or normalize academicBranch
+      const canonicalBranch =
+        getCanonicalAcademicBranch(student.academicBranch) || defaultBranch;
+
+      if (student.academicBranch !== canonicalBranch) {
+        student.academicBranch = canonicalBranch;
         needsSave = true;
       }
 
@@ -34,8 +37,8 @@ export async function migrateStudentAcademicBranches() {
         needsSave = true;
       }
 
-      if (!student.studentProfile.academicBranch) {
-        student.studentProfile.academicBranch = student.academicBranch;
+      if (student.studentProfile.academicBranch !== canonicalBranch) {
+        student.studentProfile.academicBranch = canonicalBranch;
         needsSave = true;
       }
 

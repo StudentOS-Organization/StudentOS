@@ -112,7 +112,8 @@ async function runTests() {
           name: 'P5 Candidate Student',
           email: studentEmail,
           password: studentPass,
-          departmentId: scholarshipDept._id,
+          confirmPassword: studentPass,
+          academicBranch: 'Computer Science & Engineering',
           rollNumber: 'SCH-P5-99',
           academicYear: '3rd Year',
         }),
@@ -167,7 +168,7 @@ async function runTests() {
       assert.ok(Array.isArray(json.data.students));
       assert.ok(json.data.students.length >= 1);
       assert.equal(json.data.students[0].email, studentEmail);
-      assert.equal(json.data.students[0].department.code, 'SCHOLARSHIP');
+      assert.equal(json.data.students[0].academicBranch, 'Computer Science & Engineering');
     });
 
     // Test 3: Cannot approve student before email verification

@@ -301,14 +301,16 @@ export class AdminService {
     designation = 'Department Staff',
     employeeId = '',
     initialPassword,
+    password,
     adminUser,
     ipAddress = '',
     userAgent = '',
   }) {
+    const rawPassword = initialPassword || password;
     if (!name || !name.trim()) throw ApiError.badRequest('Staff full name is required.');
     if (!email || !email.trim()) throw ApiError.badRequest('Staff email is required.');
     if (!departmentId) throw ApiError.badRequest('Department assignment is required for staff accounts.');
-    if (!initialPassword || initialPassword.length < 8) {
+    if (!rawPassword || rawPassword.length < 8) {
       throw ApiError.badRequest('Initial password must be at least 8 characters long.');
     }
 
@@ -328,7 +330,7 @@ export class AdminService {
 
     // Hash initial password using bcrypt
     const salt = await bcrypt.genSalt(12);
-    const passwordHash = await bcrypt.hash(initialPassword, salt);
+    const passwordHash = await bcrypt.hash(rawPassword, salt);
 
     // Create Staff: pre-verified and pre-approved by Admin
     const staff = await User.create({

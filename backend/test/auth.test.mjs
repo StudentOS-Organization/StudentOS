@@ -98,7 +98,7 @@ async function runTests() {
       const jsonShort = await resShortPass.json();
       assert.match(jsonShort.error.message, /at least 8 characters/);
 
-      // Invalid department
+      // Invalid academic branch
       const resInvalidDept = await fetch(`${baseUrl}/auth/register-student`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -106,7 +106,8 @@ async function runTests() {
           name: 'Jane Doe',
           email: 'jane@college.edu',
           password: 'SecurePassword123!',
-          departmentId: '6736c0a0f4a8b81234567899', // valid objectId format, non-existent
+          confirmPassword: 'SecurePassword123!',
+          academicBranch: 'Invalid Branch NonExistent',
           rollNumber: 'SCH-01',
         }),
       });
@@ -119,7 +120,8 @@ async function runTests() {
         name: 'Jane Student',
         email: testStudentEmail,
         password: testStudentPassword,
-        departmentId: scholarshipDept._id,
+        confirmPassword: testStudentPassword,
+        academicBranch: 'Computer Science & Engineering',
         rollNumber: 'SCH-2026-001',
         academicYear: '2nd Year',
         division: 'A',
@@ -154,7 +156,8 @@ async function runTests() {
           name: 'Jane Duplicate',
           email: testStudentEmail,
           password: testStudentPassword,
-          departmentId: scholarshipDept._id,
+          confirmPassword: testStudentPassword,
+          academicBranch: 'Computer Science & Engineering',
           rollNumber: 'SCH-2026-002',
         }),
       });
@@ -312,7 +315,7 @@ async function runTests() {
       assert.equal(meRes.status, 200);
       const meJson = await meRes.json();
       assert.equal(meJson.data.user.role, 'student');
-      assert.equal(meJson.data.user.department.name, scholarshipDept.name);
+      assert.equal(meJson.data.user.academicBranch, 'Computer Science & Engineering');
     });
 
     // Test 13: Logout endpoint

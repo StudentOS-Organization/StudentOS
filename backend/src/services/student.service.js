@@ -2,6 +2,7 @@ import { User } from '../models/user.model.js';
 import { Document } from '../models/document.model.js';
 import { Department } from '../models/department.model.js';
 import { RagService } from './rag.service.js';
+import { DocumentAccessService } from './documentAccess.service.js';
 import { ApiError } from '../utils/apiError.js';
 import { logger } from '../utils/logger.js';
 
@@ -179,7 +180,7 @@ export class StudentService {
     ]);
 
     return {
-      documents,
+      documents: documents.map((d) => DocumentAccessService.sanitizeDocument(d)),
       pagination: {
         total,
         page: pageNum,
@@ -211,7 +212,7 @@ export class StudentService {
       throw ApiError.forbidden('Access forbidden. This document is internal and restricted from student viewing.');
     }
 
-    return doc;
+    return DocumentAccessService.sanitizeDocument(doc);
   }
 
   /**
@@ -240,6 +241,7 @@ export class StudentService {
 
     const result = await RagService.queryRag({
       question: question.trim(),
+      user: studentUser,
       topK,
       comprehensive,
     });

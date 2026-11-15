@@ -246,7 +246,8 @@ export function RegisterPage({ onNavigate }) {
           </div>
         </div>
 
-        {/* 4. Optional Academic Details: PRN, Roll Number, Division */}
+        {/* 4. Optional Academic Details: PRN, Roll Number, Division (Commented out temporarily as official student records are not yet issued during registration) */}
+        {/*
         <div className="p-3 bg-slate-50/75 rounded-xl border border-slate-200/80 space-y-2.5">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-semibold text-slate-600">Academic Records</span>
@@ -300,6 +301,7 @@ export function RegisterPage({ onNavigate }) {
             </div>
           </div>
         </div>
+        */}
 
         {/* 5. Password & Confirm Password (Required with Show/Hide & Strength Meter) */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

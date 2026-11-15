@@ -6,6 +6,7 @@ import { AuditService } from '../services/audit.service.js';
 import { logger } from '../utils/logger.js';
 
 import { migrateStudentAcademicBranches } from '../migrations/migrateStudentAcademicBranches.js';
+import { syncLegacyDocuments } from '../migrations/syncLegacyDocuments.js';
 
 export const INITIAL_DEPARTMENTS = [
   {
@@ -120,6 +121,7 @@ export async function runBootstrap() {
   await seedDepartments();
   await bootstrapAdmin();
   await migrateStudentAcademicBranches();
+  await syncLegacyDocuments();
 }
 
 export default { seedDepartments, bootstrapAdmin, runBootstrap };

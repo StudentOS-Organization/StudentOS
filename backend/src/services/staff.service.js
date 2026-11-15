@@ -8,6 +8,7 @@ import { PdfService } from './pdf.service.js';
 import { RagService } from './rag.service.js';
 import { VectorStoreService } from './vectorStore.service.js';
 import { AuditService } from './audit.service.js';
+import { DocumentAccessService } from './documentAccess.service.js';
 import { ApiError } from '../utils/apiError.js';
 import { logger } from '../utils/logger.js';
 
@@ -214,7 +215,7 @@ export class StaffService {
     ]);
 
     return {
-      documents,
+      documents: documents.map((d) => DocumentAccessService.sanitizeDocument(d)),
       pagination: {
         total,
         page: pageNum,
@@ -370,7 +371,8 @@ export class StaffService {
     });
 
     logger.info(`Staff [${staffUser.email}] uploaded document "${docTitle}" for department [${dept.name}].`);
-    return document.populate('department', 'name code');
+    await document.populate('department', 'name code');
+    return DocumentAccessService.sanitizeDocument(document);
   }
 
   /**
@@ -397,7 +399,7 @@ export class StaffService {
       throw ApiError.forbidden('Access forbidden. You do not have permission to view documents from another department.');
     }
 
-    return doc;
+    return DocumentAccessService.sanitizeDocument(doc);
   }
 
   /**
@@ -465,7 +467,8 @@ export class StaffService {
       userAgent,
     });
 
-    return doc.populate('department', 'name code');
+    await doc.populate('department', 'name code');
+    return DocumentAccessService.sanitizeDocument(doc);
   }
 
   /**

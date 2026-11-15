@@ -7,10 +7,13 @@ import {
   uploadDocument,
   getAllDocuments,
   getDocumentById,
+  previewDocument,
+  downloadDocument,
   getDocumentText,
   deleteDocument,
 } from '../controllers/document.controller.js';
 import { validateDocumentId } from '../middleware/validation.js';
+import { verifyToken, requireRole } from '../middleware/auth.js';
 import { ApiError } from '../utils/apiError.js';
 
 const router = Router();
@@ -58,11 +61,24 @@ const upload = multer({
   fileFilter,
 });
 
-// Routes
-router.post('/upload', upload.single('file'), uploadDocument);
+// All document routes require an authenticated user
+router.use(verifyToken);
+
+// Document upload (Staff and Admin only)
+router.post('/upload', requireRole('staff', 'admin'), upload.single('file'), uploadDocument);
+
+// Document listing (scoped to authorized documents for user role/dept)
 router.get('/', getAllDocuments);
+
+// Document preview & download (inline / attachment stream)
+router.get('/:id/preview', validateDocumentId, previewDocument);
+router.get('/:id/download', validateDocumentId, downloadDocument);
+
+// Document text extraction & metadata
 router.get('/:id/text', validateDocumentId, getDocumentText);
 router.get('/:id', validateDocumentId, getDocumentById);
-router.delete('/:id', validateDocumentId, deleteDocument);
+
+// Soft delete (Staff for own dept / Admin)
+router.delete('/:id', requireRole('staff', 'admin'), validateDocumentId, deleteDocument);
 
 export default router;

@@ -92,7 +92,7 @@ async function runTests() {
           email: studentAEmail,
           password: studentPassword,
           confirmPassword: studentPassword,
-          academicBranch: 'Computer Science and Engineering',
+          academicBranch: 'Computer Science & Engineering',
           academicYear: '2nd Year',
           prn: `PRN-CSE-${timestamp}`,
           rollNumber: '42',
@@ -103,7 +103,7 @@ async function runTests() {
       assert.equal(res.status, 201, `Expected HTTP 201, got ${res.status}: ${JSON.stringify(res.body)}`);
       assert.equal(res.body.success, true);
       assert.equal(res.body.data.user.role, 'student');
-      assert.equal(res.body.data.user.academicBranch, 'Computer Science and Engineering');
+      assert.equal(res.body.data.user.academicBranch, 'Computer Science & Engineering');
       assert.equal(res.body.data.user.department, null, 'Students must NOT be assigned administrative departments');
       assert.equal(res.body.data.user.studentProfile.rollNumber, '42');
       assert.equal(res.body.data.user.studentProfile.division, 'A');
@@ -124,7 +124,7 @@ async function runTests() {
           email: studentBEmail,
           password: studentPassword,
           confirmPassword: studentPassword,
-          academicBranch: 'Information Technology',
+          academicBranch: 'Civil Engineering',
           academicYear: '1st Year',
           prn: '',
           rollNumber: '',
@@ -137,7 +137,7 @@ async function runTests() {
       assert.equal(res.body.data.user.studentProfile.prn, null);
       assert.equal(res.body.data.user.studentProfile.rollNumber, '');
       assert.equal(res.body.data.user.studentProfile.division, '');
-      assert.equal(res.body.data.user.academicBranch, 'Information Technology');
+      assert.equal(res.body.data.user.academicBranch, 'Civil Engineering');
     });
 
     // --- CASE 3: Missing required fields ---
@@ -270,17 +270,17 @@ async function runTests() {
       const res = await request('/auth/register', {
         method: 'POST',
         body: JSON.stringify({
-          fullName: 'AIDS Student',
-          email: `aids.student.${timestamp}@college.edu`,
+          fullName: 'Data Science Student',
+          email: `ds.student.${timestamp}@college.edu`,
           password: studentPassword,
-          academicBranch: 'AIDS', // Recognized code
+          academicBranch: 'CSE_DS', // Recognized code
           academicYear: '3rd Year',
         }),
       });
       assert.equal(res.status, 201);
       assert.equal(
         res.body.data.user.academicBranch,
-        'Artificial Intelligence and Data Science'
+        'Computer Science & Engineering (Data Science)'
       );
     });
 
@@ -361,7 +361,7 @@ async function runTests() {
       assert.equal(loginRes.status, 200);
       assert.equal(loginRes.body.success, true);
       assert.equal(loginRes.body.data.user.role, 'student');
-      assert.equal(loginRes.body.data.user.academicBranch, 'Computer Science and Engineering');
+      assert.equal(loginRes.body.data.user.academicBranch, 'Computer Science & Engineering');
       const studentToken = loginRes.body.data.token;
 
       // Access protected GET /api/student/profile
@@ -374,7 +374,7 @@ async function runTests() {
       assert.equal(profileRes.body.data.profile.role, 'student');
       assert.equal(
         profileRes.body.data.profile.academicBranch,
-        'Computer Science and Engineering'
+        'Computer Science & Engineering'
       );
     });
 

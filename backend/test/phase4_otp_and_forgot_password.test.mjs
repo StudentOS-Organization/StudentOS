@@ -76,7 +76,8 @@ async function runTests() {
           name: 'Phase4 Student',
           email: testStudentEmail,
           password: initialPassword,
-          departmentId: testDept._id,
+          confirmPassword: initialPassword,
+          academicBranch: 'Computer Science & Engineering',
           rollNumber: 'P4-ROLL-101',
           academicYear: '1st Year',
         }),
@@ -258,8 +259,8 @@ async function runTests() {
       assert.match(json.message, /If an account with that email address exists/);
 
       // In test mode, plainOtp is returned
-      assert.ok(json.data?.plainOtp);
-      resetOtp = json.data.plainOtp;
+      resetOtp = json.plainOtp || json.data?.plainOtp;
+      assert.ok(resetOtp);
 
       // Verify purpose in DB
       const otpDoc = await Otp.findOne({ email: testStudentEmail, purpose: 'password_reset', isUsed: false });
