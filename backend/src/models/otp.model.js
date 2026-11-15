@@ -15,7 +15,7 @@ const otpSchema = new mongoose.Schema(
     },
     purpose: {
       type: String,
-      enum: ['registration', 'password_reset', 'account_recovery'],
+      enum: ['email_verification', 'password_reset', 'registration', 'account_recovery'],
       required: true,
       index: true,
     },
@@ -27,12 +27,20 @@ const otpSchema = new mongoose.Schema(
     attempts: {
       type: Number,
       default: 0,
-      max: 3,
+      max: 5,
     },
     isUsed: {
       type: Boolean,
       default: false,
       index: true,
+    },
+    isVerified: {
+      type: Boolean,
+      default: false,
+    },
+    verifiedAt: {
+      type: Date,
+      default: null,
     },
   },
   {
@@ -41,6 +49,7 @@ const otpSchema = new mongoose.Schema(
 );
 
 otpSchema.index({ email: 1, purpose: 1, isUsed: 1 });
+otpSchema.index({ email: 1, purpose: 1, isVerified: 1 });
 
 export const Otp = mongoose.model('Otp', otpSchema);
 export default Otp;

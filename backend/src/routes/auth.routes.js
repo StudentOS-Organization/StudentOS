@@ -4,8 +4,17 @@ import { verifyToken, optionalAuth } from '../middleware/auth.js';
 
 const router = Router();
 
-// Public routes
+// Public registration & email verification routes
 router.post('/register-student', AuthController.registerStudent);
+router.post('/verify-email-otp', AuthController.verifyEmailOtp);
+router.post('/resend-verification-otp', AuthController.resendVerificationOtp);
+
+// Public password reset routes
+router.post('/forgot-password', AuthController.forgotPassword);
+router.post('/verify-reset-otp', AuthController.verifyResetOtp);
+router.post('/reset-password', AuthController.resetPassword);
+
+// Authentication & directory routes
 router.post('/login', AuthController.login);
 router.get('/departments', AuthController.getPublicDepartments);
 

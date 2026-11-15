@@ -20,10 +20,149 @@ export class AuthController {
 
       return res.status(201).json({
         success: true,
-        message: 'Student account registered successfully. Please proceed with email OTP verification and administrator approval.',
+        message: 'Student account registered successfully. A 6-digit verification code has been dispatched to your email address.',
         data: {
           user,
         },
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /**
+   * Verifies student email using 6-digit OTP code.
+   * POST /api/auth/verify-email-otp
+   */
+  static async verifyEmailOtp(req, res, next) {
+    try {
+      const ipAddress = req.ip || req.connection?.remoteAddress || '';
+      const userAgent = req.headers['user-agent'] || '';
+      const { email, otp } = req.body;
+
+      const result = await AuthService.verifyStudentEmailOtp({
+        email,
+        otp,
+        ipAddress,
+        userAgent,
+      });
+
+      return res.status(200).json({
+        success: true,
+        message: result.message,
+        data: {
+          user: result.user,
+        },
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /**
+   * Resends email verification code with 60-second cooldown enforcement.
+   * POST /api/auth/resend-verification-otp
+   */
+  static async resendVerificationOtp(req, res, next) {
+    try {
+      const ipAddress = req.ip || req.connection?.remoteAddress || '';
+      const userAgent = req.headers['user-agent'] || '';
+      const { email } = req.body;
+
+      const result = await AuthService.resendVerificationOtp({
+        email,
+        ipAddress,
+        userAgent,
+      });
+
+      return res.status(200).json({
+        success: true,
+        message: result.message,
+        data: {
+          cooldownSeconds: result.cooldownSeconds,
+          expiresAt: result.expiresAt,
+          emailSent: result.emailSent,
+          ...(result.plainOtp ? { plainOtp: result.plainOtp } : {}),
+        },
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /**
+   * Initiates forgot password workflow. Always returns a generic safe message.
+   * POST /api/auth/forgot-password
+   */
+  static async forgotPassword(req, res, next) {
+    try {
+      const ipAddress = req.ip || req.connection?.remoteAddress || '';
+      const userAgent = req.headers['user-agent'] || '';
+      const { email } = req.body;
+
+      const result = await AuthService.forgotPassword({
+        email,
+        ipAddress,
+        userAgent,
+      });
+
+      return res.status(200).json({
+        success: true,
+        message: result.message,
+        ...(result.plainOtp ? { data: { plainOtp: result.plainOtp } } : {}),
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /**
+   * Step 1 of Password Reset: Verifies 6-digit OTP code.
+   * POST /api/auth/verify-reset-otp
+   */
+  static async verifyResetOtp(req, res, next) {
+    try {
+      const ipAddress = req.ip || req.connection?.remoteAddress || '';
+      const userAgent = req.headers['user-agent'] || '';
+      const { email, otp } = req.body;
+
+      const result = await AuthService.verifyResetOtp({
+        email,
+        otp,
+        ipAddress,
+        userAgent,
+      });
+
+      return res.status(200).json({
+        success: true,
+        message: result.message,
+        data: {
+          resetToken: result.resetToken,
+        },
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /**
+   * Step 2 of Password Reset: Sets new password, invalidates OTP, revokes all sessions.
+   * POST /api/auth/reset-password
+   */
+  static async resetPassword(req, res, next) {
+    try {
+      const ipAddress = req.ip || req.connection?.remoteAddress || '';
+      const userAgent = req.headers['user-agent'] || '';
+
+      const result = await AuthService.resetPassword({
+        ...req.body,
+        ipAddress,
+        userAgent,
+      });
+
+      return res.status(200).json({
+        success: true,
+        message: result.message,
       });
     } catch (error) {
       next(error);

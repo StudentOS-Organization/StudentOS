@@ -96,9 +96,20 @@ const userSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    verificationType: {
+      type: String,
+      enum: ['none', 'manual_verified', 'official_verified'],
+      default: 'none',
+      index: true,
+    },
     rejectionReason: {
       type: String,
       default: null,
+    },
+    tokenVersion: {
+      type: Number,
+      default: 0,
+      index: true,
     },
     lastLoginAt: {
       type: Date,

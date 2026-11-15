@@ -10,6 +10,8 @@
     "seed": "node scripts/seed.js",
     "test": "node test/api.test.mjs",
     "test:auth": "node test/auth.test.mjs",
+    "test:phase4": "node test/phase4_otp_and_forgot_password.test.mjs",
+    "test:phase5": "node test/phase5_admin_and_department.test.mjs",
     "test:email": "node scripts/test-email.js"
   },
   "keywords": [

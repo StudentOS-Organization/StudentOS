@@ -43,6 +43,13 @@ export async function verifyToken(req, res, next) {
       throw ApiError.forbidden(`Account is ${user.accountStatus}. Access denied.`);
     }
 
+    // Check tokenVersion for instant session revocation
+    if (decoded.tokenVersion !== undefined && user.tokenVersion !== undefined) {
+      if (decoded.tokenVersion !== user.tokenVersion) {
+        throw ApiError.unauthorized('Session has expired due to a recent password reset. Please log in again.');
+      }
+    }
+
     // Attach user to request
     req.user = user;
     next();
