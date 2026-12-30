@@ -1,0 +1,5 @@
+# Python 3.12 required. For reproducible installs, use requirements.lock.txt.
+fastapi>=0.141,<1
+uvicorn[standard]>=0.40,<1
+pydantic-settings>=2.6,<3
+httpx2>=2,<3
